@@ -7,8 +7,11 @@ from PyQt5.QtWidgets import QLineEdit, QGridLayout, QDialog, QLabel, QPushButton
         QMessageBox, QSpinBox, QTextEdit
 from sqlalchemy import (Table, Column, Integer, String, MetaData, create_engine, Float,\
                         select, update,insert, delete, func, and_, Boolean)
+import logging
+logger = logging.getLogger(__name__)
 
 def geenGegevens():
+    logger.warning(">>> Entering geenGegevens()", extra={"event.action": "geenGegevens"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -16,32 +19,46 @@ def geenGegevens():
     msg.setIcon(QMessageBox.Warning)
     msg.setText('There are no transactions yet!')
     msg.setWindowTitle('Transactions')
+    logger.debug("geenGegevens(): msg → %s", msg, extra={"event.action": "geenGegevens"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenGegevens()", extra={"event.action": "geenGegevens"})
 
 def info():
+    logger.warning(">>> Entering info()", extra={"event.action": "info"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Barcode Scanning Information")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             self.setFont(QFont('Arial', 10))
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
             
             lblinfo = QLabel('Pandora ERP Information')
+            logger.debug("__init__(parent=%s): lblinfo → %s", parent, lblinfo, extra={"event.action": "__init__"})
             grid.addWidget(lblinfo, 0, 0, 1, 2, Qt.AlignCenter)
             lblinfo.setStyleSheet("color:rgba(45, 83, 115, 255); font: 25pt Comic Sans MS")
+            logger.debug("__init__(self=%s,parent=%s): lblinfo → %s", self, parent, lblinfo, extra={"event.action": "__init__"})
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             logo.setPixmap(pixmap)
             grid.addWidget(logo , 0, 0, 1, 1, Qt.AlignRight)
         
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
             lbl.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             grid.addWidget(lbl, 0, 0)
             
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             infolbl = QLabel('''\t\t\t\t\t\t\t\t\t\t
 
         Barcode scanning instructions. 
@@ -94,6 +111,7 @@ def info():
     window.exec_()
 
 def printing():
+    logger.warning(">>> Entering printing()", extra={"event.action": "printing"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
@@ -101,18 +119,24 @@ def printing():
     msg.setFont(QFont("Arial", 10))
     msg.setText('Just a moment printing is starting!')
     msg.setWindowTitle('Printing web sales orders')
+    logger.debug("printing(): msg → %s", msg, extra={"event.action": "printing"})
     msg.exec_()
+    logger.debug("<<< Exiting printing()", extra={"event.action": "printing"})
     
 def heading(mblad, mbonnr):
+    logger.warning(">>> Entering heading(mblad=%s,mbonnr=%s)", mblad, mbonnr, extra={"event.action": "heading", "logrite.mblad": mblad, "logrite.mbonnr": mbonnr})
     kop=\
     ('Counter Sales- Order number: '+ str(mbonnr)+' Date : '+str(datetime.now())[0:10]+' page      '+str(mblad)+' \n'+
     '==============================================================================================\n'+
     'Articlenr  Description                              Number       Price   Subtotal      VAT 21%\n'+
     '==============================================================================================\n')
+    logger.debug("<<< Exiting heading(mblad=%s,mbonnr=%s)", mblad, mbonnr, extra={"event.action": "heading", "logrite.mblad": mblad, "logrite.mbonnr": mbonnr})
     return(kop)
 
 def printBon(self):
+    logger.warning(">>> Entering printBon()", extra={"event.action": "printBon"})
     msgBox=QMessageBox()
+    logger.debug("printBon(): msgBox → %s", msgBox, extra={"event.action": "printBon"})
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
     msgBox.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
     msgBox.setWindowTitle("Print order form")
@@ -120,11 +144,13 @@ def printBon(self):
     msgBox.setFont(QFont("Arial", 10))
     msgBox.setText("Do you want to print the order form?")
     msgBox.setStandardButtons(QMessageBox.Yes)
+    logger.debug("printBon(self=%s): msgBox → %s", self, msgBox, extra={"event.action": "printBon"})
     msgBox.addButton(QMessageBox.No)
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
     msgBox.setDefaultButton(QMessageBox.Yes)
     if(msgBox.exec_() == QMessageBox.Yes):
         metadata = MetaData()
+        logger.debug("printBon(): metadata → %s", metadata, extra={"event.action": "printBon"})
         balieverkoop = Table('balieverkoop', metadata,
             Column('ID', Integer(), primary_key=True),
             Column('bonnummer', Integer),
@@ -140,21 +166,30 @@ def printBon(self):
             Column('system_value', Integer),
             Column('lock', Boolean))
         engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+        logger.debug("printBon(): engine → %s", engine, extra={"event.action": "printBon"})
         con = engine.connect()
+        logger.debug("printBon(): con → %s", con, extra={"event.action": "printBon"})
         selpar = select([params_system]).where(params_system.c.systemID == 2)
+        logger.debug("printBon(): selpar → %s", selpar, extra={"event.action": "printBon"})
         rppar = con.execute(selpar).first()
+        logger.debug("printBon(): rppar → %s", rppar, extra={"event.action": "printBon"})
         mbonnr = int(rppar[1])
+        logger.debug("printBon(): mbonnr → %s", mbonnr, extra={"event.action": "printBon"})
         delbal = delete(balieverkoop).where(and_(balieverkoop.c.aantal == 0,\
                        balieverkoop.c.bonnummer == mbonnr))
+        logger.debug("printBon(): delbal → %s", delbal, extra={"event.action": "printBon"})
         con.execute(delbal)
         selb = select([balieverkoop]).where(balieverkoop.c.bonnummer == mbonnr).order_by(balieverkoop.c.barcode)
+        logger.debug("printBon(): selb → %s", selb, extra={"event.action": "printBon"})
         rpb = con.execute(selb)
+        logger.debug("printBon(): rpb → %s", rpb, extra={"event.action": "printBon"})
         mblad = 0
         rgl = 0
         if platform == 'win32':
             fbarc = '.\\forms\\Barcode_lists\\'+str(mbonnr)+'.txt'
         else:
             fbarc = './forms//Barcode_lists/'+str(mbonnr)+'.txt'
+            logger.debug("printBon(): fbarc → %s", fbarc, extra={"event.action": "printBon"})
         
         for row in rpb:
             rgl += 1
@@ -191,14 +226,20 @@ def printBon(self):
             printing()
         else:
             geenGegevens()
+            logger.debug("<<< Exiting printBon()", extra={"event.action": "printBon"})
         
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def nextClient(self):
+    logger.warning(">>> Entering nextClient()", extra={"event.action": "nextClient"})
     mboekd = str(datetime.now())[0:10]
+    logger.debug("nextClient(): mboekd → %s", mboekd, extra={"event.action": "nextClient"})
     metadata = MetaData()
+    logger.debug("nextClient(): metadata → %s", metadata, extra={"event.action": "nextClient"})
     balieverkoop = Table('balieverkoop', metadata,
         Column('ID', Integer(), primary_key=True),
         Column('bonnummer', Integer),
@@ -222,27 +263,36 @@ def nextClient(self):
         Column('system_value', Integer),
         Column('lock', Boolean))
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("nextClient(): engine → %s", engine, extra={"event.action": "nextClient"})
     con = engine.connect()
+    logger.debug("nextClient(): con → %s", con, extra={"event.action": "nextClient"})
     selpar = select([params_system]).where(params_system.c.systemID == 2)
+    logger.debug("nextClient(): selpar → %s", selpar, extra={"event.action": "nextClient"})
     rppar = con.execute(selpar).first()
+    logger.debug("nextClient(): rppar → %s", rppar, extra={"event.action": "nextClient"})
     mbonnr = rppar[1]
     delbal = delete(balieverkoop).where(and_(balieverkoop.c.aantal == 0,\
                balieverkoop.c.bonnummer == mbonnr))
+    logger.debug("nextClient(): delbal → %s", delbal, extra={"event.action": "nextClient"})
     con.execute(delbal)
 
     selb = select([balieverkoop]).where(balieverkoop.c.bonnummer == mbonnr)\
                       .order_by(balieverkoop.c.barcode)
+    logger.debug("nextClient(): selb → %s", selb, extra={"event.action": "nextClient"})
     rpb = con.execute(selb)
+    logger.debug("nextClient(): rpb → %s", rpb, extra={"event.action": "nextClient"})
     for row in rpb:
         try:
             mmutnr = con.execute(select([func.max(artikelmutaties.c.mutatieID, type_=Integer)])).scalar()
             mmutnr += 1
         except:
+            logger.error("Exception in nextClient()", exc_info=True, extra={"event.action": "nextClient", "event.category": "process"})
             mmutnr = 1
             
         insmut = insert(artikelmutaties).values(mutatieID = mmutnr, artikelID = row[2],\
                 hoeveelheid = row[5], boekdatum = mboekd, baliebonID = mbonnr,\
                 tot_mag_prijs = row[7], btw_hoog = row[8])
+        logger.debug("nextClient(): insmut → %s", insmut, extra={"event.action": "nextClient"})
         con.execute(insmut)
     if self.mtotbtw != int(0):
         metadata = MetaData() 
@@ -268,30 +318,43 @@ def nextClient(self):
         insdr = insert(afdrachten).values(afdrachtID = mafdrnr, boekdatum = mboekd,\
              soort = 'VAT remittance 21%', bedrag = self.mtotbtw, instantie = 'Tax authorities',\
              ovbestelID = int(mbonnr), rekeningnummer= 'NL10 ABNA 9999999977')
+        logger.debug("nextClient(): insdr → %s", insdr, extra={"event.action": "nextClient"})
         con.execute(insdr)
         self.closeBtn.setEnabled(True)
         self.closeBtn.setStyleSheet("color: black; background-color: gainsboro")
+        logger.debug("nextClient(self=%s): closeBtn → %s", self, closeBtn, extra={"event.action": "nextClient"})
         self.printBtn.setDisabled(True)
         self.printBtn.setStyleSheet("color: grey; background-color: gainsboro")
+        logger.debug("nextClient(self=%s): printBtn → %s", self, printBtn, extra={"event.action": "nextClient"})
         self.nextBtn.setDisabled(True)
         self.nextBtn.setStyleSheet("color: grey; background-color: gainsboro")
+        logger.debug("nextClient(self=%s): nextBtn → %s", self, nextBtn, extra={"event.action": "nextClient"})
         mbonnr += 1
         updpar = update(params_system).where(params_system.c.systemID == 2).values(system_value = mbonnr, lock = False)
+        logger.debug("nextClient(): updpar → %s", updpar, extra={"event.action": "nextClient"})
         con.execute(updpar)
         self.mtotaal = 0.00
+        logger.debug("nextClient(self=%s): self.mtotaal → %s", self, self.mtotaal, extra={"event.action": "nextClient"})
+        logger.debug("nextClient(self=%s): view → %s", self, view, extra={"event.action": "nextClient"})
         self.mtotbtw = 0.00
+        logger.debug("nextClient(self=%s): self.mtotbtw → %s", self, self.mtotbtw, extra={"event.action": "nextClient"})
         self.mlist = []
+        logger.debug("nextClient(self=%s): self.mlist → %s", self, self.mlist, extra={"event.action": "nextClient"})
         self.view.setText('')
         self.qtailtext = 'Total incl.  VAT  '+'{:\u2000>12.2f}'.format(self.mtotaal)+'{:\u2000>12.2f}'.format(self.mtotbtw)+' VAT'
+        logger.debug("nextClient(): self.qtailtext → %s", self.qtailtext, extra={"event.action": "nextClient"})
         self.qtailEdit.setText(self.qtailtext)
     else:
+        logger.debug("nextClient(self=%s): qtailEdit → %s", self, qtailEdit, extra={"event.action": "nextClient"})
         updpar = update(params_system).where(params_system.c.systemID == 2).values(lock = False)
         con.execute(updpar)
         geenGegevens()
         self.closeBtn.setEnabled(True)
+        logger.debug("<<< Exiting nextClient()", extra={"event.action": "nextClient"})
         self.closeBtn.setStyleSheet("color: black; background-color: gainsboro")
 
 def geefAlarm():
+    logger.warning(">>> Entering geefAlarm()", extra={"event.action": "geefAlarm"})
     if platform == 'win32':
         import winsound
         winsound.Beep(2300,250)
@@ -301,30 +364,44 @@ def geefAlarm():
         from os import system
         system('play -nq -t alsa synth {} sine {}'.format(0.25, 2300))
         system('play -nq -t alsa synth {} sine {}'.format(0.25, 2300))
+        logger.debug("<<< Exiting geefAlarm()", extra={"event.action": "geefAlarm"})
 
 def plusminChange(self):
+    logger.warning(">>> Entering plusminChange()", extra={"event.action": "plusminChange"})
     if self.plusminBtn.isChecked():
         self.plusminBtn.setText('-')
+        logger.debug("plusminChange(self=%s): plusminBtn → %s", self, plusminBtn, extra={"event.action": "plusminChange"})
         self.qspin.setRange(-99, -1)
     else:
+        logger.debug("plusminChange(self=%s): qspin → <redacted>", self, extra={"event.action": "plusminChange"})
         self.plusminBtn.setText('+')
+        logger.debug("<<< Exiting plusminChange()", extra={"event.action": "plusminChange"})
         self.qspin.setRange(1, 99)
         
 def checkBarcode(c):
+    logger.warning(">>> Entering checkBarcode(c=%s)", c, extra={"event.action": "checkBarcode", "logrite.c": c})
     checksum = int(c[0])+int(c[2])+int(c[4])+int(c[6])+int(c[8])+int(c[10])+(int(c[1])+
                 int(c[3])+int(c[5])+int(c[7])+int(c[9])+int(c[11]))*3
+    logger.debug("checkBarcode(c=%s): checksum → %s", c, checksum, extra={"event.action": "checkBarcode", "logrite.c": c})
     checkdigit = (10-(checksum%10))%10
+    logger.debug("checkBarcode(c=%s): checkdigit → %s", c, checkdigit, extra={"event.action": "checkBarcode", "logrite.c": c})
     if checkdigit == int(c[12]):
         return True
     else:
+        logger.debug("<<< Exiting checkBarcode(c=%s)", c, extra={"event.action": "checkBarcode", "logrite.c": c})
         return False
     
 def set_barcodenr(self):
+    logger.warning(">>> Entering set_barcodenr()", extra={"event.action": "set_barcodenr"})
+    logger.debug("set_barcodenr(self=%s): albl → %s", self, albl, extra={"event.action": "set_barcodenr"})
     barcodenr = self.q1Edit.text()
+    logger.debug("set_barcodenr(): barcodenr → %s", barcodenr, extra={"event.action": "set_barcodenr"})
     maantal = self.qspin.value()
+    logger.debug("set_barcodenr(): maantal → %s", maantal, extra={"event.action": "set_barcodenr"})
     self.albl.setText('')
     if len(barcodenr) == 13 and checkBarcode(barcodenr):
         metadata = MetaData()
+        logger.debug("set_barcodenr(): metadata → %s", metadata, extra={"event.action": "set_barcodenr"})
         artikelen = Table('artikelen', metadata,
             Column('artikelID', Integer(), primary_key=True),
             Column('barcode', String),
@@ -349,22 +426,33 @@ def set_barcodenr(self):
             Column('financeID', Integer(), primary_key=True),
             Column('factor', Float))
         engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+        logger.debug("set_barcodenr(): engine → %s", engine, extra={"event.action": "set_barcodenr"})
         con = engine.connect()
+        logger.debug("set_barcodenr(): con → %s", con, extra={"event.action": "set_barcodenr"})
         selpar = select([params_system]).where(params_system.c.systemID == 2)
+        logger.debug("set_barcodenr(): selpar → %s", selpar, extra={"event.action": "set_barcodenr"})
         rppar = con.execute(selpar).first()
+        logger.debug("set_barcodenr(): rppar → %s", rppar, extra={"event.action": "set_barcodenr"})
         selpar1 = select([params_finance]).where(params_finance.c.financeID == 1)
+        logger.debug("set_barcodenr(): selpar1 → %s", selpar1, extra={"event.action": "set_barcodenr"})
         rppar1 = con.execute(selpar1).first()
+        logger.debug("set_barcodenr(): rppar1 → %s", rppar1, extra={"event.action": "set_barcodenr"})
         mbtw = rppar1[1]
         mbonnr = rppar[1]
         mklant = rppar[2]
         if mklant == False:
             updpar = update(params_system).where(params_system.c.systemID == 2).values(lock = True)
+            logger.debug("set_barcodenr(): updpar → %s", updpar, extra={"event.action": "set_barcodenr"})
             con.execute(updpar)
         selart = select([artikelen]).where(artikelen.c.barcode == barcodenr)
+        logger.debug("set_barcodenr(): selart → %s", selart, extra={"event.action": "set_barcodenr"})
         selbal = select([balieverkoop]).where(and_(balieverkoop.c.barcode == barcodenr,\
                 balieverkoop.c.bonnummer == mbonnr))
+        logger.debug("set_barcodenr(): selbal → %s", selbal, extra={"event.action": "set_barcodenr"})
         rpart = con.execute(selart).first()
+        logger.debug("set_barcodenr(): rpart → %s", rpart, extra={"event.action": "set_barcodenr"})
         rpbal = con.execute(selbal).first()
+        logger.debug("set_barcodenr(): rpbal → %s", rpbal, extra={"event.action": "set_barcodenr"})
         if rpart and rpart[4] < maantal:
             self.albl.setText('Error message: '+str(int(rpart[4]))+' stocked!')
             geefAlarm()
@@ -372,27 +460,32 @@ def set_barcodenr(self):
             martnr = rpart[0]
             momschr = rpart[2]
             momschr = momschr[:40] if len(momschr) > 40 else momschr
+            logger.debug("set_barcodenr(): momschr → %s", momschr, extra={"event.action": "set_barcodenr"})
             mprijs = rpart[3]
             if rpbal:
                 updbal = update(balieverkoop).where(and_(balieverkoop.c.barcode == barcodenr,\
                   balieverkoop.c.bonnummer == mbonnr)).values(aantal = balieverkoop.c.aantal+maantal,\
                   subtotaal = (balieverkoop.c.aantal+maantal)*mprijs,\
                   subbtw = (balieverkoop.c.aantal+maantal)*mprijs*mbtw)
+                logger.debug("set_barcodenr(): updbal → %s", updbal, extra={"event.action": "set_barcodenr"})
                 con.execute(updbal)
             else:
                 try:
                     midnr = (con.execute(select([func.max(balieverkoop.c.ID, type_=Integer)])).scalar()) 
                     midnr += 1
                 except:
+                    logger.error("Exception in set_barcodenr()", exc_info=True, extra={"event.action": "set_barcodenr", "event.category": "process"})
                     midnr = 1
                     
                 insbal = insert(balieverkoop).values(ID = midnr, bonnummer = mbonnr, artikelID = martnr,\
                   barcode = barcodenr, omschrijving = momschr, aantal = maantal, prijs = mprijs,\
                   subtotaal = maantal*mprijs, subbtw = maantal*mprijs*mbtw)
+                logger.debug("set_barcodenr(): insbal → %s", insbal, extra={"event.action": "set_barcodenr"})
                 con.execute(insbal)
                 
             updart = update(artikelen).where(artikelen.c.artikelID == rpart[0])\
                 .values(art_voorraad = artikelen.c.art_voorraad - float(maantal))
+            logger.debug("set_barcodenr(): updart → %s", updart, extra={"event.action": "set_barcodenr"})
             con.execute(updart)
             
             self.mlist.append('{:\u2000<10d}'.format(martnr)+'{:\u2000<40.40s}'.format(momschr)+'\n'+'{:\u2000>6d}'\
@@ -402,6 +495,8 @@ def set_barcodenr(self):
             self.mtotaal += float(mprijs)*float(maantal)
             self.mtotbtw += float(mprijs)*float(maantal)*mbtw
             self.qtailtext = 'Total  incl. VAT  '+'{:\u2000>12.2f}'.format(self.mtotaal)+'{:\u2000>12.2f}'.format(self.mtotbtw)+' VAT'
+            logger.debug("set_barcodenr(): self.qtailtext → %s", self.qtailtext, extra={"event.action": "set_barcodenr"})
+            logger.debug("set_barcodenr(self=%s): qtailEdit → %s", self, qtailEdit, extra={"event.action": "set_barcodenr"})
             self.qtailEdit.setText(self.qtailtext)
             
             self.view.append(self.mlist[-1])
@@ -411,22 +506,30 @@ def set_barcodenr(self):
                   
         self.closeBtn.setDisabled(True)
         self.closeBtn.setStyleSheet("color: grey; background-color: gainsboro")
+        logger.debug("set_barcodenr(self=%s): closeBtn → %s", self, closeBtn, extra={"event.action": "set_barcodenr"})
         self.printBtn.setEnabled(True)
         self.printBtn.setStyleSheet("color: black; background-color: gainsboro")
+        logger.debug("set_barcodenr(self=%s): printBtn → %s", self, printBtn, extra={"event.action": "set_barcodenr"})
         self.nextBtn.setEnabled(True)
         self.nextBtn.setStyleSheet("font: 12pt Arial; color: black; background-color: gainsboro")
     else:
+        logger.debug("set_barcodenr(self=%s): nextBtn → %s", self, nextBtn, extra={"event.action": "set_barcodenr"})
         #alarm if barcode scan failed
         self.albl.setText('Error message: Barcode scan error!')
         geefAlarm()
     
+        logger.debug("<<< Exiting set_barcodenr()", extra={"event.action": "set_barcodenr"})
+        logger.debug("set_barcodenr(self=%s): q1Edit → %s", self, q1Edit, extra={"event.action": "set_barcodenr"})
+        logger.debug("set_barcodenr(self=%s): qspin → <redacted>", self, extra={"event.action": "set_barcodenr"})
     self.q1Edit.setSelection(0,13)
     self.qspin.setValue(1)
       
 def barcodeScan(m_email, mret):
+    logger.warning(">>> Entering barcodeScan(m_email=<redacted>,mret=%s)", mret, extra={"event.action": "barcodeScan", "logrite.mret": mret})
     class widget(QDialog):
         def __init__(self):
             super(widget,self).__init__()
+            logger.warning(">>> Entering __init__()", extra={"event.action": "__init__"})
             
             self.setWindowTitle("Counter Sales")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -438,26 +541,35 @@ def barcodeScan(m_email, mret):
             self.setFont(QFont('Arial', 10))
             
             self.q1Edit = QLineEdit('')
+            logger.debug("__init__(): self.q1Edit → %s", self.q1Edit, extra={"event.action": "__init__"})
             self.q1Edit.setStyleSheet("color: black;  background-color: #F8F7EE")
             self.q1Edit.setFont(QFont("Arial", 12))
             self.q1Edit.setFixedSize(155, 30)
             self.q1Edit.setFocus(True)
+            logger.debug("__init__(self=%s): q1Edit → %s", self, q1Edit, extra={"event.action": "__init__"})
             reg_ex = QRegExp("^[0-9]{13}$")
+            logger.debug("__init__(): reg_ex → %s", reg_ex, extra={"event.action": "__init__"})
             input_validator = QRegExpValidator(reg_ex, self.q1Edit)
+            logger.debug("__init__(): input_validator → %s", input_validator, extra={"event.action": "__init__"})
             self.q1Edit.setValidator(input_validator)
             self.q1Edit.returnPressed.connect(lambda: set_barcodenr(self))
                        
             self.qspin = QSpinBox()
+            logger.debug("__init__(): self.qspin → <redacted>", extra={"event.action": "__init__"})
             self.qspin.setRange(1, 99)
             self.qspin.setValue(1)
             self.qspin.setFocusPolicy(Qt.NoFocus)
+            logger.debug("__init__(self=%s): qspin → <redacted>", self, extra={"event.action": "__init__"})
             self.qspin.lineEdit().setReadOnly(True)
             self.qspin.setFrame(True)
             self.qspin.setFont(QFont('Arial', 12))
             self.qspin.setStyleSheet("color: black;  background-color: #F8F7EE")
+            logger.debug("<<< Exiting __init__()", extra={"event.action": "__init__"})
             self.qspin.setFixedSize(60, 30)
              
             def valuechange():
+                logger.warning(">>> Entering valuechange()", extra={"event.action": "valuechange"})
+                logger.debug("valuechange(): qspin → <redacted>", extra={"event.action": "valuechange"})
                 self.qspin.setValue(self.qspin.value())
             self.qspin.valueChanged.connect(valuechange)
             

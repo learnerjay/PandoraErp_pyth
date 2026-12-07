@@ -4,12 +4,17 @@ from PyQt5.QtGui import QFont, QPixmap, QIcon
 from PyQt5.QtWidgets import QDialog, QLabel,\
          QGridLayout, QPushButton, QMessageBox, QComboBox
 from sqlalchemy import (Table, Column, String, MetaData, create_engine, insert, select)
+import logging
+logger = logging.getLogger(__name__)
 
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def insGelukt(mclusternr, momschr):
+    logger.warning(">>> Entering insGelukt(mclusternr=%s,momschr=%s)", mclusternr, momschr, extra={"event.action": "insGelukt", "logrite.mclusternr": mclusternr, "logrite.momschr": momschr})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -17,9 +22,12 @@ def insGelukt(mclusternr, momschr):
     msg.setText('Clusternummer: '+mclusternr+'\n"'+momschr+'" is aangemaakt!')
     msg.setFont(QFont("Arial",10))
     msg.setWindowTitle('Clusters aanmaken')               
+    logger.debug("insGelukt(mclusternr=%s,momschr=%s): msg → %s", mclusternr, momschr, msg, extra={"event.action": "insGelukt", "logrite.mclusternr": mclusternr, "logrite.momschr": momschr})
     msg.exec_() 
+    logger.debug("<<< Exiting insGelukt(mclusternr=%s,momschr=%s)", mclusternr, momschr, extra={"event.action": "insGelukt", "logrite.mclusternr": mclusternr, "logrite.momschr": momschr})
     
 def insMislukt():
+    logger.warning(">>> Entering insMislukt()", extra={"event.action": "insMislukt"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -27,9 +35,12 @@ def insMislukt():
     msg.setText('Aanmaak van clusternummer is mislukt!')
     msg.setFont(QFont("Arial",10))
     msg.setWindowTitle('Clusters aanmaken')               
+    logger.debug("insMislukt(): msg → %s", msg, extra={"event.action": "insMislukt"})
     msg.exec_() 
+    logger.debug("<<< Exiting insMislukt()", extra={"event.action": "insMislukt"})
 
 def ongKeuze():
+    logger.warning(">>> Entering ongKeuze()", extra={"event.action": "ongKeuze"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -37,9 +48,12 @@ def ongKeuze():
     msg.setText('Ongeldige keuze')
     msg.setFont(QFont("Arial",10))
     msg.setWindowTitle('Clusters invoeren')               
+    logger.debug("ongKeuze(): msg → %s", msg, extra={"event.action": "ongKeuze"})
     msg.exec_() 
+    logger.debug("<<< Exiting ongKeuze()", extra={"event.action": "ongKeuze"})
 
 def kiesCluster(m_email):
+    logger.warning(">>> Entering kiesCluster(m_email=<redacted>)", extra={"event.action": "kiesCluster"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -102,15 +116,22 @@ def kiesCluster(m_email):
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
            
         def k0Changed(self, text):
+            logger.warning(">>> Entering k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
             self.Keuze.setText(text)
+            logger.debug("<<< Exiting k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
             
         def returnk0(self):
+            logger.warning(">>> Entering returnk0()", extra={"event.action": "returnk0"})
+            logger.debug("<<< Exiting returnk0()", extra={"event.action": "returnk0"})
             return self.Keuze.text()
                  
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnk0()]       
 
     window = Widget()
@@ -143,19 +164,24 @@ def kiesCluster(m_email):
             kiesSubClusterJ(keuze, m_email)        
     
 def kiesSubClusterA(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterA(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterA", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Cluster selektie")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     
             self.setFont(QFont('Arial', 10))
                               
             self.Keuze = QLabel()
+            logger.debug("__init__(parent=%s): self.Keuze → %s", parent, self.Keuze, extra={"event.action": "__init__"})
             k0Edit = QComboBox()
+            logger.debug("__init__(parent=%s): k0Edit → %s", parent, k0Edit, extra={"event.action": "__init__"})
             k0Edit.setFixedWidth(340)
             k0Edit.setFont(QFont("Arial",10))
             k0Edit.setStyleSheet("color: black;  background-color: #F8F7EE")
+            logger.debug("__init__(self=%s,parent=%s): k0Edit → %s", self, parent, k0Edit, extra={"event.action": "__init__"})
             k0Edit.addItem('         Subgroep Spoorstaven-lasmiddelen')
             k0Edit.addItem('AA. Spoorbaan UIC54 recht op hout')
             k0Edit.addItem('AB. Spoorbaan UIC54 recht op beton')
@@ -173,10 +199,15 @@ def kiesSubClusterA(keuze, m_email):
             k0Edit.activated[str].connect(self.k0Changed)
  
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
                           
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl , 0, 0, 1, 2)
                         
@@ -188,24 +219,31 @@ def kiesSubClusterA(keuze, m_email):
             grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 3, 0, 1, 2, Qt.AlignCenter)
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             grid.addWidget(logo , 0, 1, 1, 1, Qt.AlignRight)
    
             applyBtn = QPushButton('Maak cluster')
+            logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
             applyBtn.clicked.connect(self.accept)
     
             grid.addWidget(applyBtn, 2, 1, 1, 1, Qt.AlignRight)
             applyBtn.setFont(QFont("Arial",10))
             applyBtn.setFixedWidth(110)
             applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
             
             cancelBtn = QPushButton('Sluiten')
+            logger.debug("__init__(parent=%s): cancelBtn → %s", parent, cancelBtn, extra={"event.action": "__init__"})
             cancelBtn.clicked.connect(lambda: windowSluit(self, m_email))
     
             grid.addWidget(cancelBtn, 2, 1, 1, 1,Qt.AlignCenter)
             cancelBtn.setFont(QFont("Arial",10))
             cancelBtn.setFixedWidth(100)
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): cancelBtn → %s", self, parent, cancelBtn, extra={"event.action": "__init__"})
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
            
         def k0Changed(self, text):
@@ -236,6 +274,7 @@ def kiesSubClusterA(keuze, m_email):
     maakCluster(keuze, momschr) 
     
 def kiesSubClusterB(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterB(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterB", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -327,6 +366,7 @@ def kiesSubClusterB(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def kiesSubClusterC(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterC(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterC", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -418,6 +458,7 @@ def kiesSubClusterC(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def kiesSubClusterD(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterD(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterD", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -509,6 +550,7 @@ def kiesSubClusterD(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def kiesSubClusterE(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterE(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterE", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -600,6 +642,7 @@ def kiesSubClusterE(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def kiesSubClusterF(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterF(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterF", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -691,6 +734,7 @@ def kiesSubClusterF(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def kiesSubClusterG(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterG(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterG", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -782,6 +826,7 @@ def kiesSubClusterG(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def kiesSubClusterH(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterH(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterH", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -874,6 +919,7 @@ def kiesSubClusterH(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def kiesSubClusterJ(keuze, m_email):
+    logger.warning(">>> Entering kiesSubClusterJ(keuze=%s,m_email=<redacted>)", keuze, extra={"event.action": "kiesSubClusterJ", "logrite.keuze": keuze})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -965,24 +1011,33 @@ def kiesSubClusterJ(keuze, m_email):
     maakCluster(keuze, momschr) 
 
 def maakCluster(keuze, momschr):
+    logger.warning(">>> Entering maakCluster(keuze=%s,momschr=%s)", keuze, momschr, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
     metadata = MetaData()
+    logger.debug("maakCluster(keuze=%s,momschr=%s): metadata → %s", keuze, momschr, metadata, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
     clusters = Table('clusters', metadata,
         Column('clusterID', String, primary_key=True),
         Column('omschrijving', String))
  
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("maakCluster(keuze=%s,momschr=%s): engine → %s", keuze, momschr, engine, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
     con = engine.connect()
+    logger.debug("maakCluster(keuze=%s,momschr=%s): con → %s", keuze, momschr, con, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
     
     selcllast = select([clusters]).where(clusters.c.clusterID.like(keuze+'%')).order_by(clusters.c.clusterID.desc())
+    logger.debug("maakCluster(keuze=%s,momschr=%s): selcllast → %s", keuze, momschr, selcllast, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
     rpcllast = con.execute(selcllast).first()
+    logger.debug("maakCluster(keuze=%s,momschr=%s): rpcllast → %s", keuze, momschr, rpcllast, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
     if rpcllast:
         mclusternr = keuze+('00000'+str(int(rpcllast[0][2:7])+1))[-5:]
     else:
         mclusternr = keuze+'00001'
+        logger.debug("maakCluster(keuze=%s,momschr=%s): mclusternr → %s", keuze, momschr, mclusternr, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
   
     inscl = insert(clusters).values(clusterID = mclusternr, omschrijving = momschr)
+    logger.debug("maakCluster(keuze=%s,momschr=%s): inscl → %s", keuze, momschr, inscl, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
     if mclusternr:       
         con.execute(inscl)
         insGelukt(mclusternr, momschr)
     else:
+        logger.debug("<<< Exiting maakCluster(keuze=%s,momschr=%s)", keuze, momschr, extra={"event.action": "maakCluster", "logrite.keuze": keuze, "logrite.momschr": momschr})
         insMislukt()

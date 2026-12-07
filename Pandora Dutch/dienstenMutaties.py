@@ -7,14 +7,21 @@ from PyQt5.QtWidgets import QLabel, QPushButton, QCheckBox,\
      QMessageBox, QLineEdit, QGridLayout, QDialog, QComboBox, QWidget, QTableView
 from sqlalchemy import (Table, Column, String,  Integer, Float, MetaData, \
                             ForeignKey, create_engine, insert, select, update, func, and_)
+import logging
+logger = logging.getLogger(__name__)
 
 def refresh(keuze, zoekterm, m_email, self):
+    logger.warning(">>> Entering refresh(keuze=%s,zoekterm=%s,m_email=<redacted>)", keuze, zoekterm, extra={"event.action": "refresh", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
     self.close()
     toonMutaties(keuze,zoekterm, m_email)
+    logger.debug("<<< Exiting refresh(keuze=%s,zoekterm=%s,m_email=<redacted>)", keuze, zoekterm, extra={"event.action": "refresh", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
 
 def _11check(mcontr):
+    logger.warning(">>> Entering _11check(mcontr=%s)", mcontr, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     number = str(mcontr)
+    logger.debug("_11check(mcontr=%s): number → %s", mcontr, number, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     total = 0       
+    logger.debug("_11check(mcontr=%s): total → %s", mcontr, total, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     fullnumber = number                       
     for i in range(8):
         total += int(fullnumber[i])*(9-i)
@@ -24,102 +31,141 @@ def _11check(mcontr):
     if checkdigit == int(fullnumber[8]):
         return True
     else:
+        logger.debug("<<< Exiting _11check(mcontr=%s)", mcontr, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
         return False
            
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def invoerOK():
+    logger.warning(">>> Entering invoerOK()", extra={"event.action": "invoerOK"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Information)
     msg.setText('Invoer gelukt!')
     msg.setWindowTitle('INVOER')
+    logger.debug("invoerOK(): msg → %s", msg, extra={"event.action": "invoerOK"})
     msg.exec_()
+    logger.debug("<<< Exiting invoerOK()", extra={"event.action": "invoerOK"})
     
 def foutCombinatie():
+        logger.warning(">>> Entering foutCombinatie()", extra={"event.action": "foutCombinatie"})
         msg = QMessageBox()
         msg.setStyleSheet("color: black;  background-color: gainsboro")
         msg.setIcon(QMessageBox.Warning)
         msg.setText('De combinatie van inkooporder,\nkostensoort en orderregel\nkomt niet voor!')
         msg.setWindowTitle('INVOERFOUT')
+        logger.debug("foutCombinatie(): msg → %s", msg, extra={"event.action": "foutCombinatie"})
         msg.exec_()
+        logger.debug("<<< Exiting foutCombinatie()", extra={"event.action": "foutCombinatie"})
        
 def foutInkooporder():
+        logger.warning(">>> Entering foutInkooporder()", extra={"event.action": "foutInkooporder"})
         msg = QMessageBox()
         msg.setStyleSheet("color: black;  background-color: gainsboro")
         msg.setIcon(QMessageBox.Critical)
         msg.setText('Foutief Inkooporder\nopgegeven!')
         msg.setWindowTitle('INVOERFOUT')
+        logger.debug("foutInkooporder(): msg → %s", msg, extra={"event.action": "foutInkooporder"})
         msg.exec_()
+        logger.debug("<<< Exiting foutInkooporder()", extra={"event.action": "foutInkooporder"})
                
 def foutWerk():
+        logger.warning(">>> Entering foutWerk()", extra={"event.action": "foutWerk"})
         msg = QMessageBox()
         msg.setStyleSheet("color: black;  background-color: gainsboro")
         msg.setIcon(QMessageBox.Critical)
         msg.setText('Foutief werknummer\nopgegeven!')
         msg.setWindowTitle('INVOERFOUT')
+        logger.debug("foutWerk(): msg → %s", msg, extra={"event.action": "foutWerk"})
         msg.exec_()
+        logger.debug("<<< Exiting foutWerk()", extra={"event.action": "foutWerk"})
  
 def geenSoort():
+    logger.warning(">>> Entering geenSoort()", extra={"event.action": "geenSoort"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Geen kostensoort gekozen')
     msg.setWindowTitle('INVOERFOUT')               
+    logger.debug("geenSoort(): msg → %s", msg, extra={"event.action": "geenSoort"})
     msg.exec_()
+    logger.debug("<<< Exiting geenSoort()", extra={"event.action": "geenSoort"})
        
 def geenRegel():
+    logger.warning(">>> Entering geenRegel()", extra={"event.action": "geenRegel"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Geen regelnummer ingevoerd')
     msg.setWindowTitle('INVOERFOUT')               
+    logger.debug("geenRegel(): msg → %s", msg, extra={"event.action": "geenRegel"})
     msg.exec_()
+    logger.debug("<<< Exiting geenRegel()", extra={"event.action": "geenRegel"})
     
 def geenRecord():
+    logger.warning(">>> Entering geenRecord()", extra={"event.action": "geenRecord"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Geen record gevonden\nmaak een andere selektie s.v.p.!')
     msg.setWindowTitle('Materialen uitgeven/ printen')               
+    logger.debug("geenRecord(): msg → %s", msg, extra={"event.action": "geenRecord"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenRecord()", extra={"event.action": "geenRecord"})
   
 def geenKeuze():
+    logger.warning(">>> Entering geenKeuze()", extra={"event.action": "geenKeuze"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Geen kostensoort\nkeuze gemaakt')
     msg.setWindowTitle('INVOERFOUT')               
+    logger.debug("geenKeuze(): msg → %s", msg, extra={"event.action": "geenKeuze"})
     msg.exec_()    
+    logger.debug("<<< Exiting geenKeuze()", extra={"event.action": "geenKeuze"})
     
 def werkGereed():
+    logger.warning(">>> Entering werkGereed()", extra={"event.action": "werkGereed"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Werknummer is afgemeld,\nboekingen niet meer mogelijk!')
     msg.setWindowTitle('Gegevens!')
+    logger.debug("werkGereed(): msg → %s", msg, extra={"event.action": "werkGereed"})
     msg.exec_()
+    logger.debug("<<< Exiting werkGereed()", extra={"event.action": "werkGereed"})
     
 def ongInvoer():
+    logger.warning(">>> Entering ongInvoer()", extra={"event.action": "ongInvoer"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Foutieve invoer\nzoekterm opnieuw invoeren s.v.p.!')
     msg.setWindowTitle('Artikelen opvragen')               
+    logger.debug("ongInvoer(): msg → %s", msg, extra={"event.action": "ongInvoer"})
     msg.exec_()
+    logger.debug("<<< Exiting ongInvoer()", extra={"event.action": "ongInvoer"})
     
 def jaarweek():
+    logger.warning(">>> Entering jaarweek()", extra={"event.action": "jaarweek"})
     dt = datetime.datetime.now()
+    logger.debug("jaarweek(): dt → %s", dt, extra={"event.action": "jaarweek"})
     week = str('0'+str(dt.isocalendar()[1]))[-2:]
+    logger.debug("jaarweek(): week → %s", week, extra={"event.action": "jaarweek"})
     jaar = str(dt.isocalendar()[0])
+    logger.debug("jaarweek(): jaar → %s", jaar, extra={"event.action": "jaarweek"})
     jrwk = jaar+week
+    logger.debug("<<< Exiting jaarweek()", extra={"event.action": "jaarweek"})
     return(jrwk)
     
 def mutatieKeuze(m_email):
+    logger.warning(">>> Entering mutatieKeuze(m_email=<redacted>)", extra={"event.action": "mutatieKeuze"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -191,15 +237,23 @@ def mutatieKeuze(m_email):
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
                 
         def k0Changed(self, text):
+            logger.warning(">>> Entering k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
             self.Keuze.setText(text)
+            logger.debug("<<< Exiting k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
             
         def zktermChanged(self, text):
+            logger.warning(">>> Entering zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
             self.Zoekterm.setText(text)
+            logger.debug("<<< Exiting zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
  
         def returnk0(self):
+            logger.warning(">>> Entering returnk0()", extra={"event.action": "returnk0"})
+            logger.debug("<<< Exiting returnk0()", extra={"event.action": "returnk0"})
             return self.Keuze.text()
         
         def returnzkterm(self):
+            logger.warning(">>> Entering returnzkterm()", extra={"event.action": "returnzkterm"})
+            logger.debug("<<< Exiting returnzkterm()", extra={"event.action": "returnzkterm"})
             return self.Zoekterm.text()
         
         @staticmethod
@@ -223,6 +277,7 @@ def mutatieKeuze(m_email):
     toonMutaties(keuze, zoekterm, m_email)
 
 def toonMutaties(keuze,zoekterm, m_email):
+    logger.error("Exception in toonMutaties(keuze=%s,zoekterm=%s,m_email=<redacted>)", keuze, zoekterm, exc_info=True, extra={"event.action": "toonMutaties", "event.category": "process", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
     import validZt
     metadata = MetaData()
     orders_inkoop_diensten = Table('orders_inkoop_diensten', metadata,
@@ -305,7 +360,9 @@ def toonMutaties(keuze,zoekterm, m_email):
         mutatieKeuze(m_email)
        
     class MyWindow(QDialog):
+        logger.debug("<<< Exiting toonMutaties(keuze=%s,zoekterm=%s,m_email=<redacted>)", keuze, zoekterm, extra={"event.action": "toonMutaties", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
         def __init__(self, data_list, header, *args):
+            logger.warning(">>> Entering __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             QWidget.__init__(self, *args,)
             self.setWindowTitle('Kosten diensten muteren')
             self.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
@@ -314,12 +371,18 @@ def toonMutaties(keuze,zoekterm, m_email):
             self.setFont(QFont('Arial', 10))
             
             grid = QGridLayout()
+            logger.debug("__init__(data_list=%s,header=%s): grid → %s", data_list, header, grid, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): grid → %s", self, data_list, header, grid, extra={"event.action": "__init__", "logrite.data_list": data_list})
             grid.setSpacing(20)
             
             table_model = MyTableModel(self, data_list, header)
+            logger.debug("__init__(data_list=%s,header=%s): table_model → %s", data_list, header, table_model, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view = QTableView()
+            logger.debug("__init__(data_list=%s,header=%s): table_view → %s", data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): table_view → %s", self, data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setModel(table_model)
             font = QFont("Arial", 10)
+            logger.debug("__init__(data_list=%s,header=%s): font → %s", data_list, header, font, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setFont(font)
             table_view.resizeColumnsToContents()
             table_view.setSelectionBehavior(QTableView.SelectRows)
@@ -329,30 +392,39 @@ def toonMutaties(keuze,zoekterm, m_email):
             grid.addWidget(table_view, 0, 0, 1, 16)
             
             lbl = QLabel()
+            logger.debug("__init__(data_list=%s,header=%s): lbl → %s", data_list, header, lbl, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): lbl → %s", self, data_list, header, lbl, extra={"event.action": "__init__", "logrite.data_list": data_list})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(data_list=%s,header=%s): pixmap → %s", data_list, header, pixmap, extra={"event.action": "__init__", "logrite.data_list": data_list})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl, 1, 0, 1, 2)
        
             logo = QLabel()
+            logger.debug("__init__(data_list=%s,header=%s): logo → %s", data_list, header, logo, extra={"event.action": "__init__", "logrite.data_list": data_list})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): logo → %s", self, data_list, header, logo, extra={"event.action": "__init__", "logrite.data_list": data_list})
             grid.addWidget(logo , 1, 15, 1, 1, Qt.AlignRight)
             
             freshBtn = QPushButton('Verversen')
+            logger.debug("__init__(data_list=%s,header=%s): freshBtn → %s", data_list, header, freshBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
             freshBtn.clicked.connect(lambda: refresh(keuze, zoekterm, m_email, self))
 
             freshBtn.setFont(QFont("Arial",10))
             freshBtn.setFixedWidth(100) 
             freshBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): freshBtn → %s", self, data_list, header, freshBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
    
             grid.addWidget(freshBtn, 1, 14, 1, 1, Qt.AlignRight)
         
             sluitBtn = QPushButton('Sluiten')
+            logger.debug("__init__(data_list=%s,header=%s): sluitBtn → %s", data_list, header, sluitBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
             sluitBtn.clicked.connect(self.close)
 
             sluitBtn.setFont(QFont("Arial",10))
             sluitBtn.setFixedWidth(100) 
             sluitBtn.setStyleSheet("color: black;  background-color: gainsboro") 
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): sluitBtn → %s", self, data_list, header, sluitBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
             
             grid.addWidget(sluitBtn, 1, 13, 1, 1, Qt.AlignRight)
             
@@ -361,18 +433,27 @@ def toonMutaties(keuze,zoekterm, m_email):
             self.setLayout(grid)
             self.setGeometry(50, 50, 1800, 900)
             self.setLayout(grid)
+            logger.debug("<<< Exiting __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
     
     class MyTableModel(QAbstractTableModel):
         def __init__(self, parent, mylist, header, *args):
+            logger.warning(">>> Entering __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             QAbstractTableModel.__init__(self, parent, *args)
+            logger.debug("<<< Exiting __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.mylist = mylist
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.mylist → %s", self, parent, mylist, header, self.mylist, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.header = header
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.header → %s", self, parent, mylist, header, self.header, extra={"event.action": "__init__", "logrite.mylist": mylist})
         def rowCount(self, parent):
+            logger.warning(">>> Entering rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
             return len(self.mylist)
         def columnCount(self, parent):
+            logger.warning(">>> Entering columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
             return len(self.mylist[0])
         def data(self, index, role):
+            logger.warning(">>> Entering data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             veld = self.mylist[index.row()][index.column()]
+            logger.debug("data(index=%s,role=%s): veld → %s", index, role, veld, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             if not index.isValid():
                 return None
             elif role == Qt.TextAlignmentRole and (type(veld) == float or type(veld) == int):
@@ -382,10 +463,13 @@ def toonMutaties(keuze,zoekterm, m_email):
             if type(veld) == float:
                 return '{:12.2f}'.format(veld)
             else:
+                logger.debug("<<< Exiting data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
                 return veld
         def headerData(self, col, orientation, role):
+            logger.warning(">>> Entering headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             if orientation == Qt.Horizontal and role == Qt.DisplayRole:
                 return self.header[col]
+            logger.debug("<<< Exiting headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             return None
   
     header = ['Mutatienummer','Werknummer', 'OrderinkoopID','Boekbedrag', 'Boekdatun', 'Categorie',\
@@ -397,6 +481,7 @@ def toonMutaties(keuze,zoekterm, m_email):
         data_list += [(row)] 
     
     def dienstenMut(idx):
+        logger.error("Exception in dienstenMut(idx=%s)", idx, exc_info=True, extra={"event.action": "dienstenMut", "event.category": "process", "logrite.idx": idx})
         mordinkdnst = idx.data()
         metadata = MetaData()
         orders_inkoop_diensten = Table('orders_inkoop_diensten', metadata,
@@ -424,105 +509,147 @@ def toonMutaties(keuze,zoekterm, m_email):
             minkordernr = rporddnst[2]
           
             class Widget(QDialog):
+                logger.debug("<<< Exiting dienstenMut(idx=%s)", idx, extra={"event.action": "dienstenMut", "logrite.idx": idx})
                 def __init__(self, parent=None):
                     super(Widget, self).__init__(parent)
+                    logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                     self.setWindowTitle("Kosten Diensten Muteren")
                     self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             
                     self.setFont(QFont('Arial', 10))
                                 
                     self.Werknummer = QLabel()
+                    logger.debug("__init__(parent=%s): self.Werknummer → %s", parent, self.Werknummer, extra={"event.action": "__init__"})
                     zkwerknEdit = QLineEdit(str(mwerknr))
+                    logger.debug("__init__(parent=%s): zkwerknEdit → %s", parent, zkwerknEdit, extra={"event.action": "__init__"})
                     zkwerknEdit.setAlignment(Qt.AlignRight)
                     zkwerknEdit.setFixedWidth(150)
                     zkwerknEdit.setFont(QFont("Arial",10))
                     zkwerknEdit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): zkwerknEdit → %s", self, parent, zkwerknEdit, extra={"event.action": "__init__"})
                        
                     self.Inkoopordernummer = QLabel()
+                    logger.debug("__init__(parent=%s): self.Inkoopordernummer → %s", parent, self.Inkoopordernummer, extra={"event.action": "__init__"})
                     q1Edit = QLineEdit(str(minkordernr))
+                    logger.debug("__init__(parent=%s): q1Edit → %s", parent, q1Edit, extra={"event.action": "__init__"})
                     q1Edit.setFixedWidth(150)
                     q1Edit.setAlignment(Qt.AlignRight)
                     q1Edit.setFont(QFont("Arial",10))
                     q1Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q1Edit → %s", self, parent, q1Edit, extra={"event.action": "__init__"})
                     
                     self.Soort = QLabel()
+                    logger.debug("__init__(parent=%s): self.Soort → %s", parent, self.Soort, extra={"event.action": "__init__"})
                     k0Edit = QLineEdit(str(msoort))
+                    logger.debug("__init__(parent=%s): k0Edit → %s", parent, k0Edit, extra={"event.action": "__init__"})
                     k0Edit.setFixedWidth(200)
                     k0Edit.setFont(QFont("Arial",10))
                     k0Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): k0Edit → %s", self, parent, k0Edit, extra={"event.action": "__init__"})
                     
                     self.Bedrag = QLabel()
+                    logger.debug("__init__(parent=%s): self.Bedrag → %s", parent, self.Bedrag, extra={"event.action": "__init__"})
                     q2Edit = QLineEdit()
+                    logger.debug("__init__(parent=%s): q2Edit → %s", parent, q2Edit, extra={"event.action": "__init__"})
                     q2Edit.setFixedWidth(150)
                     q2Edit.setFont(QFont("Arial",10))
+                    logger.debug("__init__(self=%s,parent=%s): q2Edit → %s", self, parent, q2Edit, extra={"event.action": "__init__"})
                     q2Edit.textChanged.connect(self.q2Changed) 
                     reg_ex = QRegExp("^[-+]?[0-9]*\\.?[0-9]+$")
+                    logger.debug("__init__(parent=%s): reg_ex → %s", parent, reg_ex, extra={"event.action": "__init__"})
                     input_validator = QRegExpValidator(reg_ex, q2Edit)
+                    logger.debug("__init__(parent=%s): input_validator → %s", parent, input_validator, extra={"event.action": "__init__"})
                     q2Edit.setValidator(input_validator)      
             
                     self.Regel = QLabel()
+                    logger.debug("__init__(parent=%s): self.Regel → %s", parent, self.Regel, extra={"event.action": "__init__"})
                     q3Edit = QLineEdit(str(mregel))
+                    logger.debug("__init__(parent=%s): q3Edit → %s", parent, q3Edit, extra={"event.action": "__init__"})
                     q3Edit.setFixedWidth(40)
                     q3Edit.setAlignment(Qt.AlignRight)
                     q3Edit.setFont(QFont("Arial",10))
                     q3Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q3Edit → %s", self, parent, q3Edit, extra={"event.action": "__init__"})
                  
                     self.Omschrijving = QLabel()
+                    logger.debug("__init__(parent=%s): self.Omschrijving → %s", parent, self.Omschrijving, extra={"event.action": "__init__"})
                     q4Edit = QLineEdit(str(momschr))
+                    logger.debug("__init__(parent=%s): q4Edit → %s", parent, q4Edit, extra={"event.action": "__init__"})
                     q4Edit.setFixedWidth(400)
                     q4Edit.setFont(QFont("Arial",10))
+                    logger.debug("__init__(self=%s,parent=%s): q4Edit → %s", self, parent, q4Edit, extra={"event.action": "__init__"})
                     q4Edit.textChanged.connect(self.q4Changed) 
                     reg_ex = QRegExp("^.{0,40}$")
                     input_validator = QRegExpValidator(reg_ex, q3Edit)
                     q4Edit.setValidator(input_validator)
                                                
                     grid = QGridLayout()
+                    logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
                     grid.setSpacing(20)
                                   
                     lbl = QLabel()
+                    logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
                     pixmap = QPixmap('./images/logos/verbinding.jpg')
+                    logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
                     lbl.setPixmap(pixmap)
                     grid.addWidget(lbl ,0 , 0)
                     
                     logo = QLabel()
+                    logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
                     pixmap = QPixmap('./images/logos/logo.jpg')
                     logo.setPixmap(pixmap)
+                    logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
                     grid.addWidget(logo , 0, 2, 1, 1, Qt.AlignRight)       
                
                     lblt = QLabel('Mutaties (kosten derden) niet cumulatief.\nVoor \'Sluiten\' geen bedrag invullen.')
+                    logger.debug("__init__(parent=%s): lblt → %s", parent, lblt, extra={"event.action": "__init__"})
                     grid.addWidget(lblt , 8, 0, 1, 3, Qt.AlignCenter)
                     
                     grid.addWidget(QLabel('\u00A9 2017 all rights reserved - dj.jansen@casema.nl'), 9, 0, 1, 3, Qt.AlignCenter )
                       
                     lbl1 = QLabel('  Meer/Minderwerk = Checkbox actief')
+                    logger.debug("__init__(parent=%s): lbl1 → %s", parent, lbl1, extra={"event.action": "__init__"})
                     grid.addWidget(lbl1, 7 , 1)
                     
                     lbl2 = QLabel('Werknummer')  
+                    logger.debug("__init__(parent=%s): lbl2 → %s", parent, lbl2, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl2 → %s", self, parent, lbl2, extra={"event.action": "__init__"})
                     lbl2.setAlignment(Qt.AlignRight)
                     grid.addWidget(lbl2, 1, 0)
                     grid.addWidget(zkwerknEdit,1, 1)
                     
                     q1 = QLabel('Inkoopordernummer')  
+                    logger.debug("__init__(parent=%s): q1 → %s", parent, q1, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): q1 → %s", self, parent, q1, extra={"event.action": "__init__"})
                     q1.setAlignment(Qt.AlignRight)
                     grid.addWidget(q1, 3, 0)
                     grid.addWidget(q1Edit,3, 1)  
                     
                     lbl3 = QLabel('Discipline')  
+                    logger.debug("__init__(parent=%s): lbl3 → %s", parent, lbl3, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl3 → %s", self, parent, lbl3, extra={"event.action": "__init__"})
                     lbl3.setAlignment(Qt.AlignRight)
                     grid.addWidget(lbl3, 4, 0)
                     grid.addWidget(k0Edit, 4, 1)
                     
                     lbl4 = QLabel('Omschrijving')  
+                    logger.debug("__init__(parent=%s): lbl4 → %s", parent, lbl4, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl4 → %s", self, parent, lbl4, extra={"event.action": "__init__"})
                     lbl4.setAlignment(Qt.AlignRight)
                     grid.addWidget(lbl4, 5, 0)
                     grid.addWidget(q4Edit, 5, 1, 1, 3)   
                     
                     lbl5 = QLabel('Bedrag')  
+                    logger.debug("__init__(parent=%s): lbl5 → %s", parent, lbl5, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl5 → %s", self, parent, lbl5, extra={"event.action": "__init__"})
                     lbl5.setAlignment(Qt.AlignRight)
                     grid.addWidget(lbl5, 6, 0)
                     grid.addWidget(q2Edit,6, 1)
                     
                     lbl6 = QLabel('         Orderregel')  
+                    logger.debug("__init__(parent=%s): lbl6 → %s", parent, lbl6, extra={"event.action": "__init__"})
                     grid.addWidget(lbl6, 4, 2)
                     grid.addWidget(q3Edit, 4, 2, 1, 2)
                                        
@@ -530,43 +657,64 @@ def toonMutaties(keuze,zoekterm, m_email):
                     self.setGeometry(500, 100, 150, 150)
                                
                     applyBtn = QPushButton('Muteren\nSluiten')
+                    logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
                     applyBtn.clicked.connect(self.accept)
     
                     grid.addWidget(applyBtn, 8, 2, 1 , 1, Qt.AlignRight)
                     applyBtn.setFont(QFont("Arial",10))
                     applyBtn.setFixedWidth(100)
                     applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+                    logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
                                  
                     cBox = QCheckBox('     Meerwerk')
+                    logger.debug("__init__(parent=%s): cBox → %s", parent, cBox, extra={"event.action": "__init__"})
                     cBox.stateChanged.connect(self.cBoxChanged)
                     grid.addWidget(cBox, 6, 2)
+                    logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                       
                 def q2Changed(self,text):
+                    logger.warning(">>> Entering q2Changed(text=%s)", text, extra={"event.action": "q2Changed", "logrite.text": text})
                     self.Bedrag.setText(text)
+                    logger.debug("<<< Exiting q2Changed(text=%s)", text, extra={"event.action": "q2Changed", "logrite.text": text})
                     
                 def q4Changed(self,text):
+                    logger.warning(">>> Entering q4Changed(text=%s)", text, extra={"event.action": "q4Changed", "logrite.text": text})
                     self.Omschrijving.setText(text)
+                    logger.debug("<<< Exiting q4Changed(text=%s)", text, extra={"event.action": "q4Changed", "logrite.text": text})
                     
                 state = False 
                 def cBoxChanged(self, state):
+                    logger.warning(">>> Entering cBoxChanged(state=%s)", state, extra={"event.action": "cBoxChanged", "logrite.state": state})
                     if state == Qt.Checked :
+                        logger.debug("<<< Exiting cBoxChanged(state=%s)", state, extra={"event.action": "cBoxChanged", "logrite.state": state})
                         self.state = True
+                        logger.debug("cBoxChanged(self=%s,state=%s): self.state → %s", self, state, self.state, extra={"event.action": "cBoxChanged", "logrite.state": state})
+                        logger.debug("cBoxChanged(state=%s): self.state → %s", state, self.state, extra={"event.action": "cBoxChanged", "logrite.state": state})
                     if state == Qt.Unchecked:
                         self.state = False
                                            
                 def returnq2(self):
+                    logger.warning(">>> Entering returnq2()", extra={"event.action": "returnq2"})
+                    logger.debug("<<< Exiting returnq2()", extra={"event.action": "returnq2"})
                     return self.Bedrag.text()
         
                 def returnq4(self):
+                    logger.warning(">>> Entering returnq4()", extra={"event.action": "returnq4"})
+                    logger.debug("<<< Exiting returnq4()", extra={"event.action": "returnq4"})
                     return self.Omschrijving.text()
                            
                 def returncBox(self):
+                    logger.warning(">>> Entering returncBox()", extra={"event.action": "returncBox"})
+                    logger.debug("<<< Exiting returncBox()", extra={"event.action": "returncBox"})
                     return self.state
                                  
                 @staticmethod
                 def getData(parent=None):
+                    logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
                     dialog = Widget(parent)
+                    logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
                     dialog.exec_()
+                    logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
                     return [dialog.returnq2(), dialog.returnq4(), dialog.returncBox()]
                  
             window = Widget()

@@ -10,41 +10,59 @@ from sqlalchemy import (Table, Column, Integer, String, MetaData,\
                         create_engine, Float)
 from sqlalchemy.sql import select
 import datetime
+import logging
+logger = logging.getLogger(__name__)
 
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def sluit(self, m_email):
+    logger.warning(">>> Entering sluit(m_email=<redacted>)", extra={"event.action": "sluit"})
     self.close()
     zoekwk(m_email)   
+    logger.debug("<<< Exiting sluit(m_email=<redacted>)", extra={"event.action": "sluit"})
     
 def ongInvoer():
+    logger.warning(">>> Entering ongInvoer()", extra={"event.action": "ongInvoer"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Foutieve invoer\nzoekterm opnieuw invoeren s.v.p.!')
     msg.setWindowTitle('Voortgangsgrafieken')               
+    logger.debug("ongInvoer(): msg → %s", msg, extra={"event.action": "ongInvoer"})
     msg.exec_()
+    logger.debug("<<< Exiting ongInvoer()", extra={"event.action": "ongInvoer"})
 
 def jaarweek():
+    logger.warning(">>> Entering jaarweek()", extra={"event.action": "jaarweek"})
     dt = datetime.datetime.now()
+    logger.debug("jaarweek(): dt → %s", dt, extra={"event.action": "jaarweek"})
     week = str('0'+str(dt.isocalendar()[1]))[-2:]
+    logger.debug("jaarweek(): week → %s", week, extra={"event.action": "jaarweek"})
     jaar = str(dt.isocalendar()[0])
+    logger.debug("jaarweek(): jaar → %s", jaar, extra={"event.action": "jaarweek"})
     jrwk = jaar+week
+    logger.debug("<<< Exiting jaarweek()", extra={"event.action": "jaarweek"})
     return(jrwk)
     
 def geenWeek():
+    logger.warning(">>> Entering geenWeek()", extra={"event.action": "geenWeek"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Information)
     msg.setText('Weeknummer is niet aanwezig!')
     msg.setWindowTitle('Voortgangsgrafieken')               
+    logger.debug("geenWeek(): msg → %s", msg, extra={"event.action": "geenWeek"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenWeek()", extra={"event.action": "geenWeek"})
     
 def info(self):
+    logger.warning(">>> Entering info()", extra={"event.action": "info"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -101,19 +119,24 @@ def info(self):
     window.exec_()
                 
 def zoekwk(m_email):
+    logger.warning(">>> Entering zoekwk(m_email=<redacted>)", extra={"event.action": "zoekwk"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Printen status grafieken")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     
             self.setFont(QFont('Arial', 10))
             
             self.Keuze = QLabel()
+            logger.debug("__init__(parent=%s): self.Keuze → %s", parent, self.Keuze, extra={"event.action": "__init__"})
             kEdit = QComboBox()
+            logger.debug("__init__(parent=%s): kEdit → %s", parent, kEdit, extra={"event.action": "__init__"})
             kEdit.setFixedWidth(300)
             kEdit.setFont(QFont("Arial", 10))
             kEdit.setStyleSheet("color: black;  background-color: #F8F7EE")
+            logger.debug("__init__(self=%s,parent=%s): kEdit → %s", self, parent, kEdit, extra={"event.action": "__init__"})
             kEdit.addItem('                  Keuze grafieken')
             kEdit.addItem('1. Grafiek status externe Werken')
             kEdit.addItem('2. Grafiek werken status-aantal\n    Taartgrafiek')
@@ -121,24 +144,36 @@ def zoekwk(m_email):
             kEdit.activated[str].connect(self.kChanged)
                
             self.Zoekterm = QLabel()
+            logger.debug("__init__(parent=%s): self.Zoekterm → %s", parent, self.Zoekterm, extra={"event.action": "__init__"})
             zktermEdit = QLineEdit()
+            logger.debug("__init__(parent=%s): zktermEdit → %s", parent, zktermEdit, extra={"event.action": "__init__"})
             zktermEdit.setFixedWidth(65)
             zktermEdit.setFont(QFont("Arial", 10))
+            logger.debug("__init__(self=%s,parent=%s): zktermEdit → %s", self, parent, zktermEdit, extra={"event.action": "__init__"})
             zktermEdit.textChanged.connect(self.zktermChanged)
             reg_ex = QRegExp("^[2]{1}[0-9]{1}[0-9]{2}[0-5]{1}[0-9]{1}$")
+            logger.debug("__init__(parent=%s): reg_ex → %s", parent, reg_ex, extra={"event.action": "__init__"})
             input_validator = QRegExpValidator(reg_ex, zktermEdit)
+            logger.debug("__init__(parent=%s): input_validator → %s", parent, input_validator, extra={"event.action": "__init__"})
             zktermEdit.setValidator(input_validator)
      
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
                           
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl , 0, 0, 1, 2)
              
             grid.addWidget(kEdit, 1, 0, 1, 2, Qt.AlignRight)                     
             lbl1 = QLabel('Jaarweek-uitdraai (jjjjww)')  
+            logger.debug("__init__(parent=%s): lbl1 → %s", parent, lbl1, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl1 → %s", self, parent, lbl1, extra={"event.action": "__init__"})
             lbl1.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
             grid.addWidget(lbl1, 2, 0, 1, 2, Qt.AlignCenter)
             grid.addWidget(zktermEdit, 2, 1, 1, 1, Qt.AlignRight)
@@ -149,42 +184,60 @@ def zoekwk(m_email):
             grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 4, 0, 1, 2, Qt.AlignRight)
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             grid.addWidget(logo , 0, 1, 1, 1, Qt.AlignRight)
     
             applyBtn = QPushButton('Zoeken')
+            logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
             applyBtn.clicked.connect(self.accept)
             
             sluitBtn = QPushButton('Sluiten')
+            logger.debug("__init__(parent=%s): sluitBtn → %s", parent, sluitBtn, extra={"event.action": "__init__"})
             sluitBtn.clicked.connect(lambda: windowSluit(self, m_email))            
           
             grid.addWidget(applyBtn, 3, 1, 1 , 1, Qt.AlignRight)
             applyBtn.setFont(QFont("Arial", 10))
             applyBtn.setFixedWidth(100)
             applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
             
             grid.addWidget(sluitBtn, 3, 0, 1, 2, Qt.AlignCenter)
             sluitBtn.setFont(QFont("Arial", 10))
             sluitBtn.setFixedWidth(100)
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): sluitBtn → %s", self, parent, sluitBtn, extra={"event.action": "__init__"})
             sluitBtn.setStyleSheet("color: black;  background-color: gainsboro")
                    
         def kChanged(self, text):
+            logger.warning(">>> Entering kChanged(text=%s)", text, extra={"event.action": "kChanged", "logrite.text": text})
             self.Keuze.setText(text)
+            logger.debug("<<< Exiting kChanged(text=%s)", text, extra={"event.action": "kChanged", "logrite.text": text})
             
         def zktermChanged(self, text):
+            logger.warning(">>> Entering zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
             self.Zoekterm.setText(text)
+            logger.debug("<<< Exiting zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
  
         def returnk(self):
+            logger.warning(">>> Entering returnk()", extra={"event.action": "returnk"})
+            logger.debug("<<< Exiting returnk()", extra={"event.action": "returnk"})
             return self.Keuze.text()
         
         def returnzkterm(self):
+            logger.warning(">>> Entering returnzkterm()", extra={"event.action": "returnzkterm"})
+            logger.debug("<<< Exiting returnzkterm()", extra={"event.action": "returnzkterm"})
             return self.Zoekterm.text()
         
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnk(),dialog.returnzkterm()]       
 
     window = Widget()
@@ -210,7 +263,9 @@ def zoekwk(m_email):
     zoekwk(m_email)
        
 def barGrafiek(keuze, jrwk, m_email):
+    logger.warning(">>> Entering barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>)", keuze, jrwk, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     metadata = MetaData()      
+    logger.debug("barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): metadata → %s", keuze, jrwk, metadata, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     resultaten_status = Table('resultaten_status', metadata,
         Column('rID', Integer, primary_key=True),
         Column('status', String),
@@ -220,15 +275,21 @@ def barGrafiek(keuze, jrwk, m_email):
         Column('boekweek', String),
         Column('betaald', Float),
         Column('meerminderwerk', Float))
+    logger.debug("barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): resultaten_status → %s", keuze, jrwk, resultaten_status, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): engine → %s", keuze, jrwk, engine, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     con = engine.connect()
+    logger.debug("barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): con → %s", keuze, jrwk, con, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     
     selsr = select([resultaten_status]).where(resultaten_status.c.boekweek == jrwk).order_by\
          (resultaten_status.c.status)
+    logger.debug("barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): selsr → %s", keuze, jrwk, selsr, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     rpsr = con.execute(selsr).fetchall()
+    logger.debug("barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): rpsr → %s", keuze, jrwk, rpsr, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     if not rpsr:
         geenWeek()
+        logger.debug("<<< Exiting barGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>)", keuze, jrwk, extra={"event.action": "barGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
         return
     
     class Window(QDialog):
@@ -309,33 +370,46 @@ def barGrafiek(keuze, jrwk, m_email):
             dialog.exec_()
     
         def handle_paint_request(self, printer):
+            logger.warning(">>> Entering handle_paint_request(printer=%s)", printer, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
             painter = QPainter(printer)
+            logger.debug("handle_paint_request(printer=%s): painter → %s", printer, painter, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
             painter.setViewport(self.chart_view.rect())
             painter.setWindow(self.chart_view.rect()) 
+            logger.debug("handle_paint_request(self=%s,printer=%s): painter → %s", self, printer, painter, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
+            logger.debug("handle_paint_request(self=%s,printer=%s): printer → %s", self, printer, printer, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
             printer.setPageOrientation(QPageLayout.Landscape)                       
             self.chart_view.render(painter)
             painter.end()
+            logger.debug("<<< Exiting handle_paint_request(printer=%s)", printer, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
          
     window = Window()
     window.resize(1350, 900)
     window.exec_()
     
 def statusGrafiek(keuze, jrwk, m_email):
+    logger.warning(">>> Entering statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>)", keuze, jrwk, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     metadata = MetaData()      
+    logger.debug("statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): metadata → %s", keuze, jrwk, metadata, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     resultaten_status = Table('resultaten_status', metadata,
         Column('rID', Integer, primary_key=True),
         Column('status', String),
         Column('aantal', Integer),
         Column('boekweek', String))
+    logger.debug("statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): resultaten_status → %s", keuze, jrwk, resultaten_status, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
    
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): engine → %s", keuze, jrwk, engine, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     con = engine.connect()
+    logger.debug("statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): con → %s", keuze, jrwk, con, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     
     selr = select([resultaten_status]).where(resultaten_status.c.boekweek == jrwk).order_by\
          (resultaten_status.c.status)
+    logger.debug("statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): selr → %s", keuze, jrwk, selr, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     rpr = con.execute(selr).fetchall()
+    logger.debug("statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>): rpr → %s", keuze, jrwk, rpr, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     if not rpr:
         geenWeek()
+        logger.debug("<<< Exiting statusGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>)", keuze, jrwk, extra={"event.action": "statusGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
         return
     
     class Window(QDialog):
@@ -393,21 +467,30 @@ def statusGrafiek(keuze, jrwk, m_email):
             axisX.setRange(str("Status A"), str("Status H"))
                            
         def handle_print(self):
+            logger.warning(">>> Entering handle_print()", extra={"event.action": "handle_print"})
             printer = QPrinter(QPrinter.HighResolution)
+            logger.debug("handle_print(): printer → %s", printer, extra={"event.action": "handle_print"})
+            logger.debug("handle_print(self=%s): printer → %s", self, printer, extra={"event.action": "handle_print"})
             printer.setOrientation(QPrinter.Landscape) 
             dialog = QPrintDialog(printer, self)
+            logger.debug("handle_print(): dialog → %s", dialog, extra={"event.action": "handle_print"})
             if dialog.exec_() == QPrintDialog.Accepted:
                 self.handle_paint_request(printer)
+                logger.debug("<<< Exiting handle_print()", extra={"event.action": "handle_print"})
     
         def handle_preview(self):
+            logger.warning(">>> Entering handle_preview()", extra={"event.action": "handle_preview"})
             dialog = QPrintPreviewDialog()
+            logger.debug("handle_preview(): dialog → %s", dialog, extra={"event.action": "handle_preview"})
             dialog.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             dialog.setWindowFlags(dialog.windowFlags()| Qt.WindowSystemMenuHint |
                                                       Qt.WindowMinMaxButtonsHint)
+            logger.debug("handle_preview(self=%s): dialog → %s", self, dialog, extra={"event.action": "handle_preview"})
             dialog.resize(1485, 990)
             #dialog.setMinimumSize(1485, 990)
             dialog.paintRequested.connect(self.handle_paint_request)
             dialog.exec_()
+            logger.debug("<<< Exiting handle_preview()", extra={"event.action": "handle_preview"})
     
         def handle_paint_request(self, printer):
             painter = QPainter(printer)
@@ -422,63 +505,86 @@ def statusGrafiek(keuze, jrwk, m_email):
     window.exec_()
     
 def statusPie(keuze, jrwk, m_email):
+    logger.warning(">>> Entering statusPie(keuze=%s,jrwk=%s,m_email=<redacted>)", keuze, jrwk, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     metadata = MetaData()      
+    logger.debug("statusPie(keuze=%s,jrwk=%s,m_email=<redacted>): metadata → %s", keuze, jrwk, metadata, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     resultaten_status = Table('resultaten_status', metadata,
         Column('rID', Integer, primary_key=True),
         Column('status', String),
         Column('aantal', Integer),
         Column('boekweek', String))
+    logger.debug("statusPie(keuze=%s,jrwk=%s,m_email=<redacted>): resultaten_status → %s", keuze, jrwk, resultaten_status, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
    
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("statusPie(keuze=%s,jrwk=%s,m_email=<redacted>): engine → %s", keuze, jrwk, engine, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     con = engine.connect()
+    logger.debug("statusPie(keuze=%s,jrwk=%s,m_email=<redacted>): con → %s", keuze, jrwk, con, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     
     selr = select([resultaten_status]).where(resultaten_status.c.boekweek == jrwk).order_by\
          (resultaten_status.c.status)
+    logger.debug("statusPie(keuze=%s,jrwk=%s,m_email=<redacted>): selr → %s", keuze, jrwk, selr, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     rpr = con.execute(selr).fetchall()
+    logger.debug("statusPie(keuze=%s,jrwk=%s,m_email=<redacted>): rpr → %s", keuze, jrwk, rpr, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     if not rpr:
         geenWeek()
+        logger.debug("<<< Exiting statusPie(keuze=%s,jrwk=%s,m_email=<redacted>)", keuze, jrwk, extra={"event.action": "statusPie", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
         return
     
     class Window(QDialog):
         def __init__(self):          
+            logger.warning(">>> Entering __init__()", extra={"event.action": "__init__"})
             QDialog.__init__(self)
             self.setWindowTitle("Printen grafiek status van externe werken over jaar "+jrwk[0:4]) 
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             self.setWindowFlags(self.windowFlags()| Qt.WindowSystemMenuHint |
                                                   Qt.WindowMinMaxButtonsHint)
             self.chart = QChart()
+            logger.debug("__init__(): self.chart → %s", self.chart, extra={"event.action": "__init__"})
             self.chart.legend().show()
             self.chart.legend().setAlignment(Qt.AlignRight)
             self.view = QChartView(self.chart)
+            logger.debug("__init__(): self.view → %s", self.view, extra={"event.action": "__init__"})
             self.view.setRenderHint(QPainter.Antialiasing)
             self.buttonPreview = QPushButton('Afdrukvoorbeeld', self)
+            logger.debug("__init__(): self.buttonPreview → %s", self.buttonPreview, extra={"event.action": "__init__"})
             self.buttonPreview.clicked.connect(self.handle_preview)
             self.buttonPreview.setStyleSheet("color: black;  background-color: gainsboro")
             self.buttonPrint = QPushButton('Printen', self)
+            logger.debug("__init__(): self.buttonPrint → %s", self.buttonPrint, extra={"event.action": "__init__"})
             self.buttonPrint.clicked.connect(self.handle_print)
             self.buttonPrint.setStyleSheet("color: black;  background-color: gainsboro")
             self.buttonSluit = QPushButton('Sluiten', self)
+            logger.debug("__init__(): self.buttonSluit → %s", self.buttonSluit, extra={"event.action": "__init__"})
             self.buttonSluit.clicked.connect(lambda: sluit(self, m_email))
             self.buttonSluit.setStyleSheet("color: black;  background-color: gainsboro")
             self.buttonInfo = QPushButton('Info', self)
+            logger.debug("__init__(): self.buttonInfo → %s", self.buttonInfo, extra={"event.action": "__init__"})
             self.buttonInfo.clicked.connect(lambda: info(self))
             self.buttonInfo.setStyleSheet("color: black;  background-color: gainsboro") 
             layout = QGridLayout(self)
+            logger.debug("__init__(): layout → %s", layout, extra={"event.action": "__init__"})
             layout.addWidget(self.view, 0, 0, 1, 4)
             layout.addWidget(self.buttonInfo, 1, 0)
             layout.addWidget(self.buttonSluit, 1, 1)
             layout.addWidget(self.buttonPrint, 1, 2)
             layout.addWidget(self.buttonPreview, 1, 3)             
             self.create_chart()
+            logger.debug("<<< Exiting __init__()", extra={"event.action": "__init__"})
     
         def create_chart(self):
+            logger.warning(">>> Entering create_chart()", extra={"event.action": "create_chart"})
             self.chart.setTitle('Grafiek aantal externe werken per status - opnameweek '+jrwk)
             font = QFont("Sans Serif", 10)
+            logger.debug("create_chart(): font → %s", font, extra={"event.action": "create_chart"})
+            logger.debug("create_chart(self=%s): font → %s", self, font, extra={"event.action": "create_chart"})
             font.setWeight(QFont.Bold)
             self.chart.setTitleFont(font)
             
             series = QPieSeries()
+            logger.debug("create_chart(): series → %s", series, extra={"event.action": "create_chart"})
+            logger.debug("create_chart(self=%s): series → %s", self, series, extra={"event.action": "create_chart"})
             slice_ = QPieSlice()
+            logger.debug("create_chart(): slice_ → %s", slice_, extra={"event.action": "create_chart"})
             series.setUseOpenGL(enable=True)
             series.append('Status A = '+str(rpr[0][2]), rpr[0][2])
             series.append('Status B = '+str(rpr[1][2]), rpr[1][2])
@@ -492,6 +598,7 @@ def statusPie(keuze, jrwk, m_email):
             for i, slice_ in enumerate(series.slices()):
                 slice_.setLabelVisible()
                 #slice_.setLabelPosition(3)
+                logger.debug("create_chart(self=%s): slice_ → %s", self, slice_, extra={"event.action": "create_chart"})
                 if i == 0:
                     slice_.setPen(QPen(Qt.black, 2))
                     slice_.setBrush(Qt.green)
@@ -519,6 +626,7 @@ def statusPie(keuze, jrwk, m_email):
                     slice_.setBrush(Qt.darkRed)
                        
             self.chart.addSeries(series)
+            logger.debug("<<< Exiting create_chart()", extra={"event.action": "create_chart"})
             
         def handle_print(self):
             printer = QPrinter(QPrinter.HighResolution)

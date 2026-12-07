@@ -5,10 +5,15 @@ from PyQt5.QtWidgets import QLineEdit, QGridLayout, QDialog, QLabel,\
             QPushButton, QComboBox, QCheckBox
 from sqlalchemy import (Table, Column, Integer, String, MetaData, create_engine,\
                         ForeignKey, Float, select, update, func, and_, Boolean)
+import logging
+logger = logging.getLogger(__name__)
     
 def _11check(mcontr):
+    logger.warning(">>> Entering _11check(mcontr=%s)", mcontr, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     number = str(mcontr)
+    logger.debug("_11check(mcontr=%s): number → %s", mcontr, number, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     total = 0       
+    logger.debug("_11check(mcontr=%s): total → %s", mcontr, total, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     fullnumber = number                       
     for i in range(8):
         total += int(fullnumber[i])*(9-i)
@@ -18,36 +23,51 @@ def _11check(mcontr):
     if checkdigit == int(fullnumber[8]):
         return True
     else:
+        logger.debug("<<< Exiting _11check(mcontr=%s)", mcontr, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
         return False
     
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def info():
+    logger.warning(">>> Entering info()", extra={"event.action": "info"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Informatie ERP Systeem Pandora")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             self.setFont(QFont('Arial', 10))
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
             
             lblinfo = QLabel('Informatie ERP Pandora')
+            logger.debug("__init__(parent=%s): lblinfo → %s", parent, lblinfo, extra={"event.action": "__init__"})
             grid.addWidget(lblinfo, 0, 0, 1, 2, Qt.AlignCenter)
             lblinfo.setStyleSheet("color:rgba(45, 83, 115, 255); font: 25pt Comic Sans MS")
+            logger.debug("__init__(self=%s,parent=%s): lblinfo → %s", self, parent, lblinfo, extra={"event.action": "__init__"})
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             logo.setPixmap(pixmap)
             grid.addWidget(logo , 0, 0, 1, 1, Qt.AlignRight)
         
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
             lbl.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             grid.addWidget(lbl, 0, 0)
             
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             infolbl = QLabel(
       '''
         \t\t\t\t\t\t\t\t\t\t 
@@ -99,15 +119,20 @@ def info():
     window.exec_()
 
 def urenBoeking(self, m_email):
+    logger.warning(">>> Entering urenBoeking(m_email=<redacted>)", extra={"event.action": "urenBoeking"})
     maccountnr = self.zkaccEdit.text()
+    logger.debug("urenBoeking(m_email=<redacted>): maccountnr → %s", maccountnr, extra={"event.action": "urenBoeking"})
     mwerknr = self.zkwerknEdit.text()
+    logger.debug("urenBoeking(m_email=<redacted>): mwerknr → %s", mwerknr, extra={"event.action": "urenBoeking"})
     mboekd = self.boekdatumEdit.text()
+    logger.debug("urenBoeking(m_email=<redacted>): mboekd → %s", mboekd, extra={"event.action": "urenBoeking"})
     mstatus = self.cBox.checkState()
     if mstatus == 0:
         mstatus = False
     else:
         mstatus = True
     metadata = MetaData()
+    logger.debug("urenBoeking(m_email=<redacted>): metadata → %s", metadata, extra={"event.action": "urenBoeking"})
     wrkwnrln = Table('wrkwnrln', metadata,
         Column('wrkwnrurenID', Integer, primary_key=True),
         Column('werknemerID', None, ForeignKey('werknemers.werknemerID')),
@@ -158,12 +183,17 @@ def urenBoeking(self, m_email):
         Column('tabelloon', Float),
         Column('werkuur', Float),
         Column('reisuur', Float))
+    logger.debug("urenBoeking(m_email=<redacted>): lonen → %s", lonen, extra={"event.action": "urenBoeking"})
      
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("urenBoeking(m_email=<redacted>): engine → %s", engine, extra={"event.action": "urenBoeking"})
     con = engine.connect()
+    logger.debug("urenBoeking(m_email=<redacted>): con → %s", con, extra={"event.action": "urenBoeking"})
     selwnr = select([werknemers]).where(and_(werknemers.c.accountID==int(maccountnr),\
                      werknemers.c.loonID < 37))
+    logger.debug("urenBoeking(m_email=<redacted>): selwnr → %s", selwnr, extra={"event.action": "urenBoeking"})
     rpwnr = con.execute(selwnr).first()
+    logger.debug("urenBoeking(m_email=<redacted>): rpwnr → %s", rpwnr, extra={"event.action": "urenBoeking"})
     if rpwnr:
         maccountnr = int(maccountnr)
     else:
@@ -267,6 +297,7 @@ def urenBoeking(self, m_email):
         mwrkwnruren=(con.execute(select([func.max(wrkwnrln.c.wrkwnrurenID,\
             type_=Integer)])).scalar())
     except:
+        logger.error("Exception in urenBoeking(m_email=<redacted>)", exc_info=True, extra={"event.action": "urenBoeking", "event.category": "process"})
         mwrkwnruren = 1
 
     wrkgr = rpwnr[2]
@@ -524,12 +555,15 @@ def urenBoeking(self, m_email):
         
     self.urenEdit.setText('0')
     self.k0Edit.setCurrentIndex(0)
+    logger.debug("<<< Exiting urenBoeking(m_email=<redacted>)", extra={"event.action": "urenBoeking"})
     return(maccountnr, mwerknr, mboekd, m_email) 
     
 def urenMut(maccountnr, mwerknr, mboekd, m_email):
+    logger.warning(">>> Entering urenMut(maccountnr=%s,mwerknr=%s,mboekd=%s,m_email=<redacted>)", maccountnr, mwerknr, mboekd, extra={"event.action": "urenMut", "logrite.maccountnr": maccountnr, "logrite.mwerknr": mwerknr, "logrite.mboekd": mboekd})
     class Widget(QDialog):
         def __init__(self):
             super(Widget,self).__init__()
+            logger.warning(">>> Entering __init__()", extra={"event.action": "__init__"})
             
             self.setWindowTitle("Uren invoeren externe werken - lonen")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -540,14 +574,18 @@ def urenMut(maccountnr, mwerknr, mboekd, m_email):
             self.setFont(QFont('Arial', 10))
                
             self.zkaccEdit = QLineEdit(str(maccountnr))
+            logger.debug("__init__(): self.zkaccEdit → %s", self.zkaccEdit, extra={"event.action": "__init__"})
             self.zkaccEdit.setFixedWidth(150)
             self.zkaccEdit.setFont(QFont("Arial",10))
             self.zkaccEdit.setStyleSheet('color: black; background-color: #F8F7EE')
             reg_ex = QRegExp("^[1]{1}[0-9]{8}$")
+            logger.debug("__init__(): reg_ex → %s", reg_ex, extra={"event.action": "__init__"})
             input_validator = QRegExpValidator(reg_ex, self.zkaccEdit)
+            logger.debug("__init__(): input_validator → %s", input_validator, extra={"event.action": "__init__"})
             self.zkaccEdit.setValidator(input_validator)
             
             self.zkwerknEdit = QLineEdit(str(mwerknr))
+            logger.debug("__init__(): self.zkwerknEdit → %s", self.zkwerknEdit, extra={"event.action": "__init__"})
             self.zkwerknEdit.setFixedWidth(150)
             self.zkwerknEdit.setFont(QFont("Arial",10))
             self.zkwerknEdit.setStyleSheet('color: black; background-color: #F8F7EE')
@@ -556,6 +594,7 @@ def urenMut(maccountnr, mwerknr, mboekd, m_email):
             self.zkwerknEdit.setValidator(input_validator)
      
             self.k0Edit = QComboBox()
+            logger.debug("__init__(): self.k0Edit → %s", self.k0Edit, extra={"event.action": "__init__"})
             self.k0Edit.setFixedWidth(150)
             self.k0Edit.setFont(QFont("Arial",10))
             self.k0Edit.setStyleSheet('color: black; background-color: #F8F7EE')
@@ -573,10 +612,12 @@ def urenMut(maccountnr, mwerknr, mboekd, m_email):
             self.k0Edit.addItem('Ong. verzuim')
   
             self.cBox = QCheckBox('Meerwerk')
+            logger.debug("__init__(): self.cBox → %s", self.cBox, extra={"event.action": "__init__"})
             self.cBox.setFont(QFont("Arial",10))
             self.cBox.setStyleSheet('color: black; background-color: #F8F7EE')
                                                                      
             self.urenEdit = QLineEdit('0')
+            logger.debug("__init__(): self.urenEdit → %s", self.urenEdit, extra={"event.action": "__init__"})
             self.urenEdit.setFixedWidth(150)
             self.urenEdit.setFont(QFont("Arial",10))
             self.urenEdit.setStyleSheet('color: black; background-color: #F8F7EE')
@@ -585,30 +626,36 @@ def urenMut(maccountnr, mwerknr, mboekd, m_email):
             self.urenEdit.setValidator(input_validator)
             
             self.urentotEdit = QLineEdit('0')
+            logger.debug("__init__(): self.urentotEdit → %s", self.urentotEdit, extra={"event.action": "__init__"})
             self.urentotEdit.setFixedWidth(150)
             self.urentotEdit.setDisabled(True)
             self.urentotEdit.setFont(QFont("Arial",10))
             self.urentotEdit.setStyleSheet("color: black")
     
             self.urenbegrEdit = QLineEdit('0')
+            logger.debug("__init__(): self.urenbegrEdit → %s", self.urenbegrEdit, extra={"event.action": "__init__"})
             self.urenbegrEdit.setFixedWidth(150)
             self.urenbegrEdit.setDisabled(True)
             self.urenbegrEdit.setFont(QFont("Arial",10))
             self.urenbegrEdit.setStyleSheet("color: black")        
                                                          
             self.boekdatumEdit = QLineEdit(mboekd)
+            logger.debug("__init__(): self.boekdatumEdit → %s", self.boekdatumEdit, extra={"event.action": "__init__"})
             self.boekdatumEdit.setFixedWidth(150)
             self.boekdatumEdit.setFont(QFont("Arial",10))
+            logger.debug("<<< Exiting __init__()", extra={"event.action": "__init__"})
             self.boekdatumEdit.setStyleSheet('color: black; background-color: #F8F7EE')
             reg_ex = QRegExp("^[2]{1}[0-1]{1}[0-9]{2}[-]{1}[0-1]{1}[0-9]{1}[-]{1}[0-3]{1}[0-9]{1}$")
             input_validator = QRegExpValidator(reg_ex, self.boekdatumEdit)
             self.boekdatumEdit.setValidator(input_validator)
                                             
             def accChanged():
+                logger.warning(">>> Entering accChanged()", extra={"event.action": "accChanged"})
                 self.zkaccEdit.setText(self.zkaccEdit.text())
             self.zkaccEdit.textChanged.connect(accChanged)
              
             def werknChanged():
+                logger.warning(">>> Entering werknChanged()", extra={"event.action": "werknChanged"})
                 self.zkwerknEdit.setText(self.zkwerknEdit.text())
             self.zkwerknEdit.textChanged.connect(werknChanged)
              
@@ -623,18 +670,22 @@ def urenMut(maccountnr, mwerknr, mboekd, m_email):
             '''
             
             def k0Changed():
+                logger.warning(">>> Entering k0Changed()", extra={"event.action": "k0Changed"})
                 self.k0Edit.setCurrentIndex(self.k0Edit.currentIndex())
             self.k0Edit.currentIndexChanged.connect(k0Changed)
                        
             def cboxChanged():
+                logger.warning(">>> Entering cboxChanged()", extra={"event.action": "cboxChanged"})
                 self.cBox.setCheckState(self.cBox.checkState())
             self.cBox.stateChanged.connect(cboxChanged)
             
             def urenChanged():
+                logger.warning(">>> Entering urenChanged()", extra={"event.action": "urenChanged"})
                 self.urenEdit.setText(self.urenEdit.text())
             self.urenEdit.textChanged.connect(urenChanged)
             
             def boekdatumChanged():
+                logger.warning(">>> Entering boekdatumChanged()", extra={"event.action": "boekdatumChanged"})
                 self.boekdatumEdit.setText(self.boekdatumEdit.text())
             self.boekdatumEdit.textChanged.connect(boekdatumChanged)
             

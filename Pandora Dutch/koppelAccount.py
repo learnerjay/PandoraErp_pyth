@@ -7,83 +7,114 @@ from PyQt5.QtCore import QRegExp, Qt
 from sqlalchemy import (Table, Column, Integer, ForeignKey, MetaData,\
                         create_engine, func, String)
 from sqlalchemy.sql import select, and_
+import logging
+logger = logging.getLogger(__name__)
  
 def geenRecord():
+    logger.warning(">>> Entering geenRecord()", extra={"event.action": "geenRecord"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Geen record gevonden\nmaak een andere selektie s.v.p.!')
     msg.setWindowTitle('Koppelen Account')               
+    logger.debug("geenRecord(): msg → %s", msg, extra={"event.action": "geenRecord"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenRecord()", extra={"event.action": "geenRecord"})
     
 def geenGeboortedatum():
+    logger.warning(">>> Entering geenGeboortedatum()", extra={"event.action": "geenGeboortedatum"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Geen geboortedatum ingevuld\nvul eerst een geboortedatum in\nvóór het koppelen van een werknemer!')
     msg.setWindowTitle('Koppelen Account')               
+    logger.debug("geenGeboortedatum(): msg → %s", msg, extra={"event.action": "geenGeboortedatum"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenGeboortedatum()", extra={"event.action": "geenGeboortedatum"})
     
 def foutAdmin():
+    logger.warning(">>> Entering foutAdmin()", extra={"event.action": "foutAdmin"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Information)
     msg.setText('Administrator bevoegdheden\nkunnen niet worden aangepast!')
     msg.setWindowTitle('Koppelen account')
+    logger.debug("foutAdmin(): msg → %s", msg, extra={"event.action": "foutAdmin"})
     msg.exec_()
+    logger.debug("<<< Exiting foutAdmin()", extra={"event.action": "foutAdmin"})
         
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def koppelOK():
+    logger.warning(">>> Entering koppelOK()", extra={"event.action": "koppelOK"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Information)
     msg.setText('Koppelen gelukt!')
     msg.setWindowTitle('Koppelen account')
+    logger.debug("koppelOK(): msg → %s", msg, extra={"event.action": "koppelOK"})
     msg.exec_()
+    logger.debug("<<< Exiting koppelOK()", extra={"event.action": "koppelOK"})
    
 def koppelBestaat():
+    logger.warning(">>> Entering koppelBestaat()", extra={"event.action": "koppelBestaat"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Koppeling bestaat al!')
     msg.setWindowTitle('Koppelen account')
+    logger.debug("koppelBestaat(): msg → %s", msg, extra={"event.action": "koppelBestaat"})
     msg.exec_()  
+    logger.debug("<<< Exiting koppelBestaat()", extra={"event.action": "koppelBestaat"})
        
 def foutAccountnr():
+    logger.warning(">>> Entering foutAccountnr()", extra={"event.action": "foutAccountnr"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Critical)
     msg.setText('Account niet gevonden.')
     msg.setWindowTitle('Koppelen account')
+    logger.debug("foutAccountnr(): msg → %s", msg, extra={"event.action": "foutAccountnr"})
     msg.exec_()
+    logger.debug("<<< Exiting foutAccountnr()", extra={"event.action": "foutAccountnr"})
     
 def foutLeveranciernr():
+    logger.warning(">>> Entering foutLeveranciernr()", extra={"event.action": "foutLeveranciernr"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Critical)
     msg.setText('Leverancier niet gevonden.')
     msg.setWindowTitle('Koppelen account')
+    logger.debug("foutLeveranciernr(): msg → %s", msg, extra={"event.action": "foutLeveranciernr"})
     msg.exec_()
+    logger.debug("<<< Exiting foutLeveranciernr()", extra={"event.action": "foutLeveranciernr"})
     
 def foutClient():
+    logger.warning(">>> Entering foutClient()", extra={"event.action": "foutClient"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Critical)
     msg.setText('Client niet gevonden.')
     msg.setWindowTitle('Koppelen account')
+    logger.debug("foutClient(): msg → %s", msg, extra={"event.action": "foutClient"})
     msg.exec_()
+    logger.debug("<<< Exiting foutClient()", extra={"event.action": "foutClient"})
                  
 def _11check(minnr):
+    logger.warning(">>> Entering _11check(minnr=%s)", minnr, extra={"event.action": "_11check", "logrite.minnr": minnr})
     number = str(minnr)
+    logger.debug("_11check(minnr=%s): number → %s", minnr, number, extra={"event.action": "_11check", "logrite.minnr": minnr})
     total = 0       
+    logger.debug("_11check(minnr=%s): total → %s", minnr, total, extra={"event.action": "_11check", "logrite.minnr": minnr})
     fullnumber = number                       
     for i in range(8):
         total += int(fullnumber[i])*(9-i)
@@ -93,37 +124,52 @@ def _11check(minnr):
     if checkdigit == int(fullnumber[8]):
         return True
     else:
+        logger.debug("<<< Exiting _11check(minnr=%s)", minnr, extra={"event.action": "_11check", "logrite.minnr": minnr})
         return False
 
 def zoekAccount(m_email, flag):     
+    logger.warning(">>> Entering zoekAccount(m_email=<redacted>,flag=%s)", flag, extra={"event.action": "zoekAccount", "logrite.flag": flag})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Account Koppelen.")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     
             self.setFont(QFont('Arial', 10))
     
             self.Accountnummer = QLabel()
+            logger.debug("__init__(parent=%s): self.Accountnummer → %s", parent, self.Accountnummer, extra={"event.action": "__init__"})
             accEdit = QLineEdit()
+            logger.debug("__init__(parent=%s): accEdit → %s", parent, accEdit, extra={"event.action": "__init__"})
             accEdit.setFixedWidth(100)
             accEdit.setFont(QFont("Arial",10))
+            logger.debug("__init__(self=%s,parent=%s): accEdit → %s", self, parent, accEdit, extra={"event.action": "__init__"})
             accEdit.textChanged.connect(self.accChanged)
             reg_ex = QRegExp('^[1]{1}[0-9]{8}$')
+            logger.debug("__init__(parent=%s): reg_ex → %s", parent, reg_ex, extra={"event.action": "__init__"})
             input_validator = QRegExpValidator(reg_ex, accEdit)
+            logger.debug("__init__(parent=%s): input_validator → %s", parent, input_validator, extra={"event.action": "__init__"})
             accEdit.setValidator(input_validator)
                             
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
     
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl , 0, 0)
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             grid.addWidget(logo , 0, 1, 1, 1, Qt.AlignRight)
                 
             self.setFont(QFont('Arial', 10))
@@ -134,28 +180,37 @@ def zoekAccount(m_email, flag):
             grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 3, 0, 1, 2, Qt.AlignCenter)
         
             cancelBtn = QPushButton('Sluiten')
+            logger.debug("__init__(parent=%s): cancelBtn → %s", parent, cancelBtn, extra={"event.action": "__init__"})
             cancelBtn.clicked.connect(lambda: windowSluit(self, m_email))
          
             applyBtn = QPushButton('Koppel')
+            logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
             applyBtn.clicked.connect(self.accept)
                   
             grid.addWidget(applyBtn, 2, 1, 1, 1, Qt.AlignRight)
             applyBtn.setFont(QFont("Arial",10))
             applyBtn.setFixedWidth(100)
             applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
         
             grid.addWidget(cancelBtn, 2, 0, 1, 1, Qt.AlignRight)
             cancelBtn.setFont(QFont("Arial",10))
             cancelBtn.setFixedWidth(100)
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): cancelBtn → %s", self, parent, cancelBtn, extra={"event.action": "__init__"})
             
             self.setLayout(grid)
             self.setGeometry(500, 300, 150, 150)
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
     
         def accChanged(self, text):
+            logger.warning(">>> Entering accChanged(text=%s)", text, extra={"event.action": "accChanged", "logrite.text": text})
             self.Accountnummer.setText(text)
+            logger.debug("<<< Exiting accChanged(text=%s)", text, extra={"event.action": "accChanged", "logrite.text": text})
     
         def returnAccountnummer(self):
+            logger.warning(">>> Entering returnAccountnummer()", extra={"event.action": "returnAccountnummer"})
+            logger.debug("<<< Exiting returnAccountnummer()", extra={"event.action": "returnAccountnummer"})
             return self.Accountnummer.text()
     
         @staticmethod
@@ -199,7 +254,9 @@ def zoekAccount(m_email, flag):
         zoekAccount(m_email, flag)
         
 def koppelLeverancier(m_email, maccountnr, flag):
+    logger.warning(">>> Entering koppelLeverancier(m_email=<redacted>,maccountnr=%s,flag=%s)", maccountnr, flag, extra={"event.action": "koppelLeverancier", "logrite.maccountnr": maccountnr, "logrite.flag": flag})
     class Widget(QDialog):
+       logger.error("Exception in koppelLeverancier(m_email=<redacted>,maccountnr=%s,flag=%s)", maccountnr, flag, exc_info=True, extra={"event.action": "koppelLeverancier", "event.category": "process", "logrite.maccountnr": maccountnr, "logrite.flag": flag})
        def __init__(self, parent=None):
            super(Widget, self).__init__(parent)
            self.setWindowTitle("Koppel account aan leverancier.")
@@ -256,15 +313,22 @@ def koppelLeverancier(m_email, maccountnr, flag):
            self.setGeometry(500, 300, 150, 150)
    
        def levChanged(self, text):
+           logger.warning(">>> Entering levChanged(text=%s)", text, extra={"event.action": "levChanged", "logrite.text": text})
            self.Leveranciernummer.setText(text)
+           logger.debug("<<< Exiting levChanged(text=%s)", text, extra={"event.action": "levChanged", "logrite.text": text})
     
        def returnLeveranciernummer(self):
+           logger.warning(">>> Entering returnLeveranciernummer()", extra={"event.action": "returnLeveranciernummer"})
+           logger.debug("<<< Exiting returnLeveranciernummer()", extra={"event.action": "returnLeveranciernummer"})
            return self.Leveranciernummer.text()
     
        @staticmethod
        def getData(parent=None):
+           logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
            dialog = Widget(parent)
+           logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
            dialog.exec_()
+           logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
            return [dialog.returnLeveranciernummer()]
        
     window = Widget()
@@ -326,7 +390,9 @@ def koppelLeverancier(m_email, maccountnr, flag):
             zoekAccount(m_email, flag)
      
 def koppelKoper(m_email, maccountnr, flag):
+    logger.warning(">>> Entering koppelKoper(m_email=<redacted>,maccountnr=%s,flag=%s)", maccountnr, flag, extra={"event.action": "koppelKoper", "logrite.maccountnr": maccountnr, "logrite.flag": flag})
     class Widget(QDialog):
+       logger.error("Exception in koppelKoper(m_email=<redacted>,maccountnr=%s,flag=%s)", maccountnr, flag, exc_info=True, extra={"event.action": "koppelKoper", "event.category": "process", "logrite.maccountnr": maccountnr, "logrite.flag": flag})
        def __init__(self, parent=None):
            super(Widget, self).__init__(parent)
            self.setWindowTitle("Koppel account / koper.")
@@ -382,9 +448,13 @@ def koppelKoper(m_email, maccountnr, flag):
            self.setGeometry(500, 300, 150, 150)
    
        def kbedrChanged(self, text):
+           logger.warning(">>> Entering kbedrChanged(text=%s)", text, extra={"event.action": "kbedrChanged", "logrite.text": text})
            self.Clientnummer.setText(text)
+           logger.debug("<<< Exiting kbedrChanged(text=%s)", text, extra={"event.action": "kbedrChanged", "logrite.text": text})
     
        def returnClientnummer(self):
+           logger.warning(">>> Entering returnClientnummer()", extra={"event.action": "returnClientnummer"})
+           logger.debug("<<< Exiting returnClientnummer()", extra={"event.action": "returnClientnummer"})
            return self.Clientnummer.text()
     
        @staticmethod
@@ -441,28 +511,36 @@ def koppelKoper(m_email, maccountnr, flag):
             zoekAccount(m_email, flag)
  
 def koppelWerknemer(m_email, maccountnr, mgebdat, flag):
+    logger.warning(">>> Entering koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s)", maccountnr, mgebdat, flag, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
     metadata = MetaData()
+    logger.debug("koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s): metadata → %s", maccountnr, mgebdat, flag, metadata, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
     werknemers = Table('werknemers', metadata,
         Column('werknemerID', Integer(), primary_key=True),
         Column('accountID', None, ForeignKey('accounts.accountID')),
         Column('indienst', String))
       
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s): engine → %s", maccountnr, mgebdat, flag, engine, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
     conn = engine.connect()
+    logger.debug("koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s): conn → %s", maccountnr, mgebdat, flag, conn, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
     try:
         mwerknemernr =(conn.execute(select([func.max(werknemers.c.werknemerID,\
             type_=Integer)])).scalar())
         mwerknemernr += 1
     except:
+        logger.error("Exception in koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s)", maccountnr, mgebdat, flag, exc_info=True, extra={"event.action": "koppelWerknemer", "event.category": "process", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
         mwerknemernr = 1
     sel = select([werknemers]).where(werknemers.c.accountID == maccountnr)
+    logger.debug("koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s): sel → %s", maccountnr, mgebdat, flag, sel, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
     if conn.execute(sel).fetchone():
         koppelBestaat()
         zoekAccount(m_email, flag)
     else:
         rp = conn.execute(sel)
+        logger.debug("koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s): rp → %s", maccountnr, mgebdat, flag, rp, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
         koppelOK()
     mindienst = (datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))[0:10]
+    logger.debug("koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s): mindienst → %s", maccountnr, mgebdat, flag, mindienst, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
     if rp:
         regels = 0
         for record in rp:
@@ -470,8 +548,10 @@ def koppelWerknemer(m_email, maccountnr, mgebdat, flag):
         if regels == 0 :
             ins = werknemers.insert().values(werknemerID=mwerknemernr,accountID =\
             maccountnr, indienst = mindienst)
+            logger.debug("koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s): ins → %s", maccountnr, mgebdat, flag, ins, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
             conn.execute(ins)
             zoekAccount(m_email, flag)
         else:
             koppelBestaat()
+            logger.debug("<<< Exiting koppelWerknemer(m_email=<redacted>,maccountnr=%s,mgebdat=%s,flag=%s)", maccountnr, mgebdat, flag, extra={"event.action": "koppelWerknemer", "logrite.maccountnr": maccountnr, "logrite.mgebdat": mgebdat, "logrite.flag": flag})
             zoekAccount(m_email, flag) 

@@ -8,36 +8,51 @@ from sqlalchemy import (Table, Column, Integer, String, Float, Boolean,\
                      MetaData, create_engine, CheckConstraint, ForeignKey)
 from sqlalchemy.sql import select, update, insert, func, and_
 from sqlalchemy.exc import IntegrityError
+import logging
+logger = logging.getLogger(__name__)
 
 def refresh(keuze, zoekterm, m_email, route, self):
+    logger.warning(">>> Entering refresh(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s)", keuze, zoekterm, route, extra={"event.action": "refresh", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
     self.close()
     raapLijst(keuze, zoekterm, m_email, route)   
+    logger.debug("<<< Exiting refresh(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s)", keuze, zoekterm, route, extra={"event.action": "refresh", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
 
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
  
 def ongInvoer():
+    logger.warning(">>> Entering ongInvoer()", extra={"event.action": "ongInvoer"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Please re-enter incorrect\ninput search term!')
     msg.setWindowTitle('Picking/printing materials')               
+    logger.debug("ongInvoer(): msg → %s", msg, extra={"event.action": "ongInvoer"})
     msg.exec_() 
+    logger.debug("<<< Exiting ongInvoer()", extra={"event.action": "ongInvoer"})
     
 def geenRecord():
+    logger.warning(">>> Entering geenRecord()", extra={"event.action": "geenRecord"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('No record found\ncreate another selection please!')
     msg.setWindowTitle('Picking/printing materials')               
+    logger.debug("geenRecord(): msg → %s", msg, extra={"event.action": "geenRecord"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenRecord()", extra={"event.action": "geenRecord"})
  
 def _11check(mcontr):
+    logger.warning(">>> Entering _11check(mcontr=%s)", mcontr, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     number = str(mcontr)
+    logger.debug("_11check(mcontr=%s): number → %s", mcontr, number, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     total = 0       
+    logger.debug("_11check(mcontr=%s): total → %s", mcontr, total, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
     fullnumber = number                       
     for i in range(8):
         total += int(fullnumber[i])*(9-i)
@@ -47,18 +62,23 @@ def _11check(mcontr):
     if checkdigit == int(fullnumber[8]):
         return True
     else:
+        logger.debug("<<< Exiting _11check(mcontr=%s)", mcontr, extra={"event.action": "_11check", "logrite.mcontr": mcontr})
         return False
     
 def printing():
+    logger.warning(">>> Entering printing()", extra={"event.action": "printing"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
     msg.setIcon(QMessageBox.Information)
     msg.setText('Just a moment printing is starting!')
     msg.setWindowTitle('Printing')
+    logger.debug("printing(): msg → %s", msg, extra={"event.action": "printing"})
     msg.exec_()
+    logger.debug("<<< Exiting printing()", extra={"event.action": "printing"})
     
 def printGeg(filename):
+    logger.warning(">>> Entering printGeg(filename=%s)", filename, extra={"event.action": "printGeg", "logrite.filename": filename})
     from sys import platform
     msgBox=QMessageBox()
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
@@ -67,6 +87,7 @@ def printGeg(filename):
     msgBox.setIcon(QMessageBox.Information)
     msgBox.setText("Do you want to print the picklist?")
     msgBox.setStandardButtons(QMessageBox.Yes)
+    logger.debug("printGeg(filename=%s): msgBox → %s", filename, msgBox, extra={"event.action": "printGeg", "logrite.filename": filename})
     msgBox.addButton(QMessageBox.No)
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
     msgBox.setDefaultButton(QMessageBox.Yes)
@@ -76,62 +97,83 @@ def printGeg(filename):
         else:
             os.system("lpr "+filename)
         printing()
+        logger.debug("<<< Exiting printGeg(filename=%s)", filename, extra={"event.action": "printGeg", "logrite.filename": filename})
     
 def foutWerknr():
+    logger.warning(">>> Entering foutWerknr()", extra={"event.action": "foutWerknr"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Critical)
     msg.setText('Work number not found\nWork number does not exist!')
     msg.setWindowTitle('Data!')
+    logger.debug("foutWerknr(): msg → %s", msg, extra={"event.action": "foutWerknr"})
     msg.exec_()
+    logger.debug("<<< Exiting foutWerknr()", extra={"event.action": "foutWerknr"})
         
 def invoerOK():
+    logger.warning(">>> Entering invoerOK()", extra={"event.action": "invoerOK"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Information)
     msg.setText('Insert successful!')
     msg.setWindowTitle('Picklist')
+    logger.debug("invoerOK(): msg → %s", msg, extra={"event.action": "invoerOK"})
     msg.exec_()
+    logger.debug("<<< Exiting invoerOK()", extra={"event.action": "invoerOK"})
     
 def negVoorraad():
+        logger.warning(">>> Entering negVoorraad()", extra={"event.action": "negVoorraad"})
         msg = QMessageBox()
         msg.setStyleSheet("color: black;  background-color: gainsboro")
         msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
         msg.setIcon(QMessageBox.Critical)
         msg.setText('Too little stock for the transaction!')
         msg.setWindowTitle('Insufficient stock')
+        logger.debug("negVoorraad(): msg → %s", msg, extra={"event.action": "negVoorraad"})
         msg.exec_()
+        logger.debug("<<< Exiting negVoorraad()", extra={"event.action": "negVoorraad"})
         
 def foutHoev():
+        logger.warning(">>> Entering foutHoev()", extra={"event.action": "foutHoev"})
         msg = QMessageBox()
         msg.setStyleSheet("color: black;  background-color: gainsboro")
         msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
         msg.setIcon(QMessageBox.Warning)
         msg.setText('No changes\nimplemented!')
         msg.setWindowTitle('Input error')
+        logger.debug("foutHoev(): msg → %s", msg, extra={"event.action": "foutHoev"})
         msg.exec_()
+        logger.debug("<<< Exiting foutHoev()", extra={"event.action": "foutHoev"})
 
 def werkGereed():
+    logger.warning(">>> Entering werkGereed()", extra={"event.action": "werkGereed"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Work number is unsubscribed,\nbookings no longer possible!')
     msg.setWindowTitle('Data!')
+    logger.debug("werkGereed(): msg → %s", msg, extra={"event.action": "werkGereed"})
     msg.exec_()
+    logger.debug("<<< Exiting werkGereed()", extra={"event.action": "werkGereed"})
           
 def eindProgram():
+    logger.warning(">>> Entering eindProgram()", extra={"event.action": "eindProgram"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Information)
     msg.setText('Program closed.\nGoodbye!')
     msg.setWindowTitle('Orders')               
+    logger.debug("eindProgram(): msg → %s", msg, extra={"event.action": "eindProgram"})
     msg.exec_() 
+    logger.debug("<<< Exiting eindProgram()", extra={"event.action": "eindProgram"})
 				            
 def printRaaplijst(keuze, zoekterm, m_email, route):
+    logger.warning(">>> Entering printRaaplijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s)", keuze, zoekterm, route, extra={"event.action": "printRaaplijst", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
     import validZt
     metadata = MetaData()
+    logger.debug("printRaaplijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s): metadata → %s", keuze, zoekterm, route, metadata, extra={"event.action": "printRaaplijst", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
     raaplijst = Table('raaplijst', metadata,
         Column('lijstID', Integer,primary_key=True),
         Column('artikelID', Integer),
@@ -153,11 +195,14 @@ def printRaaplijst(keuze, zoekterm, m_email, route):
         Column('locatie_magazijn', String))
     
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("printRaaplijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s): engine → %s", keuze, zoekterm, route, engine, extra={"event.action": "printRaaplijst", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
     con = engine.connect()
+    logger.debug("printRaaplijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s): con → %s", keuze, zoekterm, route, con, extra={"event.action": "printRaaplijst", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
     if route < 2:
         if keuze == 1:
             selrl = select([raaplijst, artikelen]).where(and_(raaplijst.c.geleverd < raaplijst.c.afroep,\
                  raaplijst.c.artikelID == artikelen.c.artikelID)).order_by(raaplijst.c.werkorder, raaplijst.c.leverdatum)
+            logger.debug("printRaaplijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s): selrl → %s", keuze, zoekterm, route, selrl, extra={"event.action": "printRaaplijst", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
             kop1 = 'Picklist all call-up '
             tekst1 = ''
         elif keuze == 2:
@@ -340,6 +385,7 @@ def printRaaplijst(keuze, zoekterm, m_email, route):
                 filename = '.\\forms\\Raaplijsten\\picklist-'+str(kop1)+'-'+str(datetime.datetime.now())[0:10]+'.txt'
             else:
                 filename = './forms/Raaplijsten/picklist-'+str(kop1)+'-'+str(datetime.datetime.now())[0:10]+'.txt'
+                logger.debug("printRaaplijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s): filename → %s", keuze, zoekterm, route, filename, extra={"event.action": "printRaaplijst", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
 
             if rgl == 0:
                 open(filename, 'w').write(kop)
@@ -353,8 +399,10 @@ def printRaaplijst(keuze, zoekterm, m_email, route):
         rgl += 1
     printGeg(filename)
     kiesSelektie(route, m_email)
+    logger.debug("<<< Exiting printRaaplijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s)", keuze, zoekterm, route, extra={"event.action": "printRaaplijst", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
  
 def kiesSelektie(route, m_email):
+    logger.warning(">>> Entering kiesSelektie(route=%s,m_email=<redacted>)", route, extra={"event.action": "kiesSelektie", "logrite.route": route})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -463,15 +511,23 @@ def kiesSelektie(route, m_email):
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
 
         def k0Changed(self, text):
+            logger.warning(">>> Entering k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
             self.Keuze.setText(text)
+            logger.debug("<<< Exiting k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
             
         def zktermChanged(self, text):
+            logger.warning(">>> Entering zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
             self.Zoekterm.setText(text)
+            logger.debug("<<< Exiting zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
  
         def returnk0(self):
+            logger.warning(">>> Entering returnk0()", extra={"event.action": "returnk0"})
+            logger.debug("<<< Exiting returnk0()", extra={"event.action": "returnk0"})
             return self.Keuze.text()
         
         def returnzkterm(self):
+            logger.warning(">>> Entering returnzkterm()", extra={"event.action": "returnzkterm"})
+            logger.debug("<<< Exiting returnzkterm()", extra={"event.action": "returnzkterm"})
             return self.Zoekterm.text()
         
         @staticmethod
@@ -498,8 +554,10 @@ def kiesSelektie(route, m_email):
         printRaaplijst(keuze, zoekterm, m_email, route)
 
 def raapLijst(keuze, zoekterm, m_email, route):
+    logger.error("Exception in raapLijst(keuze=%s,zoekterm=%s,m_email=<redacted>,route=%s)", keuze, zoekterm, route, exc_info=True, extra={"event.action": "raapLijst", "event.category": "process", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm, "logrite.route": route})
     class MyWindow(QDialog):
         def __init__(self, data_list, header, *args):
+            logger.warning(">>> Entering __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             QWidget.__init__(self, *args,)
             self.setWindowTitle('Picklist Request / Mutate')
             self.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
@@ -507,12 +565,18 @@ def raapLijst(keuze, zoekterm, m_email, route):
                               Qt.WindowMinMaxButtonsHint)
             self.setFont(QFont('Arial', 10))
             grid = QGridLayout()
+            logger.debug("__init__(data_list=%s,header=%s): grid → %s", data_list, header, grid, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): grid → %s", self, data_list, header, grid, extra={"event.action": "__init__", "logrite.data_list": data_list})
             grid.setSpacing(20)
             
             table_model = MyTableModel(self, data_list, header)
+            logger.debug("__init__(data_list=%s,header=%s): table_model → %s", data_list, header, table_model, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view = QTableView()
+            logger.debug("__init__(data_list=%s,header=%s): table_view → %s", data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): table_view → %s", self, data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setModel(table_model)
             font = QFont("Arial", 10)
+            logger.debug("__init__(data_list=%s,header=%s): font → %s", data_list, header, font, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setFont(font)
             table_view.resizeColumnsToContents()
             table_view.setSelectionBehavior(QTableView.SelectRows)
@@ -520,30 +584,39 @@ def raapLijst(keuze, zoekterm, m_email, route):
             grid.addWidget(table_view, 0, 0, 1, 13)
             
             lbl = QLabel()
+            logger.debug("__init__(data_list=%s,header=%s): lbl → %s", data_list, header, lbl, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): lbl → %s", self, data_list, header, lbl, extra={"event.action": "__init__", "logrite.data_list": data_list})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(data_list=%s,header=%s): pixmap → %s", data_list, header, pixmap, extra={"event.action": "__init__", "logrite.data_list": data_list})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl, 1, 0, 1, 2)
        
             logo = QLabel()
+            logger.debug("__init__(data_list=%s,header=%s): logo → %s", data_list, header, logo, extra={"event.action": "__init__", "logrite.data_list": data_list})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): logo → %s", self, data_list, header, logo, extra={"event.action": "__init__", "logrite.data_list": data_list})
             grid.addWidget(logo , 1, 12, 1, 1, Qt.AlignRight)
             
             freshBtn = QPushButton('Refresh')
+            logger.debug("__init__(data_list=%s,header=%s): freshBtn → %s", data_list, header, freshBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
             freshBtn.clicked.connect(lambda: refresh(keuze, zoekterm, m_email, route, self))
 
             freshBtn.setFont(QFont("Arial",10))
             freshBtn.setFixedWidth(100) 
             freshBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): freshBtn → %s", self, data_list, header, freshBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
    
             grid.addWidget(freshBtn, 1, 11, 1, 1, Qt.AlignRight)
             
             sluitBtn = QPushButton('Close')
+            logger.debug("__init__(data_list=%s,header=%s): sluitBtn → %s", data_list, header, sluitBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
             sluitBtn.clicked.connect(self.close)
 
             sluitBtn.setFont(QFont("Arial",10))
             sluitBtn.setFixedWidth(100) 
             sluitBtn.setStyleSheet("color: black;  background-color: gainsboro") 
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): sluitBtn → %s", self, data_list, header, sluitBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
             
             grid.addWidget(sluitBtn, 1, 10)
           
@@ -551,18 +624,27 @@ def raapLijst(keuze, zoekterm, m_email, route):
             
             self.setLayout(grid)
             self.setGeometry(50, 50, 1500, 900)
+            logger.debug("<<< Exiting __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             
     class MyTableModel(QAbstractTableModel):
         def __init__(self, parent, mylist, header, *args):
+            logger.warning(">>> Entering __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             QAbstractTableModel.__init__(self, parent, *args)
+            logger.debug("<<< Exiting __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.mylist = mylist
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.mylist → %s", self, parent, mylist, header, self.mylist, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.header = header
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.header → %s", self, parent, mylist, header, self.header, extra={"event.action": "__init__", "logrite.mylist": mylist})
         def rowCount(self, parent):
+            logger.warning(">>> Entering rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
             return len(self.mylist)
         def columnCount(self, parent):
+            logger.warning(">>> Entering columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
             return len(self.mylist[0])
         def data(self, index, role):
+            logger.warning(">>> Entering data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             veld = self.mylist[index.row()][index.column()]
+            logger.debug("data(index=%s,role=%s): veld → %s", index, role, veld, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             if not index.isValid():
                 return None
             elif role == Qt.TextAlignmentRole and (type(veld) == float or type(veld) == int):
@@ -572,10 +654,13 @@ def raapLijst(keuze, zoekterm, m_email, route):
             if type(veld) == float:
                 return '{:12.2f}'.format(veld)
             else:
+                logger.debug("<<< Exiting data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
                 return veld
         def headerData(self, col, orientation, role):
+            logger.warning(">>> Entering headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             if orientation == Qt.Horizontal and role == Qt.DisplayRole:
                 return self.header[col]
+            logger.debug("<<< Exiting headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             return None
        
     metadata = MetaData()
@@ -645,9 +730,12 @@ def raapLijst(keuze, zoekterm, m_email, route):
         data_list += [(row)]
         
     def boekAfroep(idx):
+        logger.warning(">>> Entering boekAfroep(idx=%s)", idx, extra={"event.action": "boekAfroep", "logrite.idx": idx})
         mlijstnr = idx.data()
+        logger.debug("boekAfroep(idx=%s): mlijstnr → %s", idx, mlijstnr, extra={"event.action": "boekAfroep", "logrite.idx": idx})
         if idx.column() == 0 :
             metadata = MetaData()
+            logger.debug("boekAfroep(idx=%s): metadata → %s", idx, metadata, extra={"event.action": "boekAfroep", "logrite.idx": idx})
             raaplijst = Table('raaplijst', metadata,
                 Column('lijstID', Integer,primary_key=True),
                 Column('artikelID', Integer),
@@ -665,84 +753,116 @@ def raapLijst(keuze, zoekterm, m_email, route):
                 Column('woonplaats', String))
             
             engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+            logger.debug("boekAfroep(idx=%s): engine → %s", idx, engine, extra={"event.action": "boekAfroep", "logrite.idx": idx})
             con = engine.connect()
+            logger.debug("boekAfroep(idx=%s): con → %s", idx, con, extra={"event.action": "boekAfroep", "logrite.idx": idx})
       
             selrlr = select([raaplijst]).where(raaplijst.c.lijstID == mlijstnr)                           
+            logger.debug("boekAfroep(idx=%s): selrlr → %s", idx, selrlr, extra={"event.action": "boekAfroep", "logrite.idx": idx})
             rprlr = con.execute(selrlr).first()
+            logger.debug("boekAfroep(idx=%s): rprlr → %s", idx, rprlr, extra={"event.action": "boekAfroep", "logrite.idx": idx})
            
             mwerknr = rprlr[2]
             martnr = rprlr[1]
             mleverdat = rprlr[4]
             mmmstatus = rprlr[6]
             mafroep = rprlr[3]
+            logger.debug("<<< Exiting boekAfroep(idx=%s)", idx, extra={"event.action": "boekAfroep", "logrite.idx": idx})
             mgeleverd = rprlr[5]
+            logger.error("Exception in boekAfroep(idx=%s)", idx, exc_info=True, extra={"event.action": "boekAfroep", "event.category": "process", "logrite.idx": idx})
             
             class Widget(QDialog):
                 def __init__(self, parent=None):
                     super(Widget, self).__init__(parent)
+                    logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                     self.setWindowTitle("Mutate material provision")
                     self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             
                     self.setFont(QFont('Arial', 10))
                                
                     self.Werknummer = QLabel()
+                    logger.debug("__init__(parent=%s): self.Werknummer → %s", parent, self.Werknummer, extra={"event.action": "__init__"})
                     zkwerknEdit = QLineEdit(str(mwerknr))
+                    logger.debug("__init__(parent=%s): zkwerknEdit → %s", parent, zkwerknEdit, extra={"event.action": "__init__"})
                     zkwerknEdit.setFont(QFont("Arial",10))
                     zkwerknEdit.setDisabled(True)
                     zkwerknEdit.setStyleSheet("color:black")
                     zkwerknEdit.setAlignment(Qt.AlignRight)
+                    logger.debug("__init__(self=%s,parent=%s): zkwerknEdit → %s", self, parent, zkwerknEdit, extra={"event.action": "__init__"})
                     zkwerknEdit.textChanged.connect(self.zkwerknChanged) 
                     reg_ex = QRegExp("^[8]{1}[0-9]{8}$")
+                    logger.debug("__init__(parent=%s): reg_ex → %s", parent, reg_ex, extra={"event.action": "__init__"})
                     input_validator = QRegExpValidator(reg_ex, zkwerknEdit)
+                    logger.debug("__init__(parent=%s): input_validator → %s", parent, input_validator, extra={"event.action": "__init__"})
                     zkwerknEdit.setValidator(input_validator)
                                 
                     self.Artikelnummer = QLabel()
+                    logger.debug("__init__(parent=%s): self.Artikelnummer → %s", parent, self.Artikelnummer, extra={"event.action": "__init__"})
                     artEdit = QLineEdit(str(martnr))
+                    logger.debug("__init__(parent=%s): artEdit → %s", parent, artEdit, extra={"event.action": "__init__"})
                     artEdit.setFixedWidth(150)
                     artEdit.setFont(QFont("Arial",10))
                     artEdit.setDisabled(True)
                     artEdit.setStyleSheet("color:black")
                     artEdit.setAlignment(Qt.AlignRight)
+                    logger.debug("__init__(self=%s,parent=%s): artEdit → %s", self, parent, artEdit, extra={"event.action": "__init__"})
                     artEdit.textChanged.connect(self.artChanged) 
                     reg_ex = QRegExp("^[2]{1}[0-9]{8}$")
                     input_validator = QRegExpValidator(reg_ex, artEdit)
                     artEdit.setValidator(input_validator)
                     
                     self.Hoeveelheid = QLabel()
+                    logger.debug("__init__(parent=%s): self.Hoeveelheid → %s", parent, self.Hoeveelheid, extra={"event.action": "__init__"})
                     hoevEdit = QLineEdit()
+                    logger.debug("__init__(parent=%s): hoevEdit → %s", parent, hoevEdit, extra={"event.action": "__init__"})
                     hoevEdit.setFixedWidth(150)
                     hoevEdit.setFont(QFont("Arial",10))
+                    logger.debug("__init__(self=%s,parent=%s): hoevEdit → %s", self, parent, hoevEdit, extra={"event.action": "__init__"})
                     hoevEdit.textChanged.connect(self.hoevChanged) 
                     reg_ex = QRegExp("^[-+]?[0-9]*\\.?[0-9]+$")
                     input_validator = QRegExpValidator(reg_ex, hoevEdit)
                     hoevEdit.setValidator(input_validator)
                    
                     grid = QGridLayout()
+                    logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
                     grid.setSpacing(20)
                                   
                     lbl = QLabel()
+                    logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
                     pixmap = QPixmap('./images/logos/verbinding.jpg')
+                    logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
                     lbl.setPixmap(pixmap)
                     grid.addWidget(lbl ,0, 0)
                     
                     logo = QLabel()
+                    logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
                     pixmap = QPixmap('./images/logos/logo.jpg')
                     logo.setPixmap(pixmap)
+                    logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
                     grid.addWidget(logo , 0, 2, 1, 1, Qt.AlignRight) 
                                  
                     lbl1 = QLabel('Work number')
+                    logger.debug("__init__(parent=%s): lbl1 → %s", parent, lbl1, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl1 → %s", self, parent, lbl1, extra={"event.action": "__init__"})
                     lbl1.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                     grid.addWidget(lbl1, 1, 0)
                     grid.addWidget(zkwerknEdit, 1, 1)
                                                   
                     lbl2 = QLabel('Article number')
+                    logger.debug("__init__(parent=%s): lbl2 → %s", parent, lbl2, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl2 → %s", self, parent, lbl2, extra={"event.action": "__init__"})
                     lbl2.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                     grid.addWidget(lbl2, 2, 0)
                     grid.addWidget(artEdit, 2, 1)
                     
                     lbl4 = QLabel('Call-up: '+ str(mafroep)+ ' - Already delivered: '+str(mgeleverd))
+                    logger.debug("__init__(parent=%s): lbl4 → %s", parent, lbl4, extra={"event.action": "__init__"})
                     grid.addWidget(lbl4, 3, 0, 1, 3, Qt.AlignCenter)
                     lbl3 = QLabel('Provide')  
+                    logger.debug("__init__(parent=%s): lbl3 → %s", parent, lbl3, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl3 → %s", self, parent, lbl3, extra={"event.action": "__init__"})
                     lbl3.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                     grid.addWidget(lbl3, 4, 0)
                     grid.addWidget(hoevEdit, 4 , 1)
@@ -757,45 +877,65 @@ def raapLijst(keuze, zoekterm, m_email, route):
                     self.setGeometry(500, 300, 150, 150)
               
                     applyBtn = QPushButton('Mutate')
+                    logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
                     applyBtn.clicked.connect(self.accept)
             
                     grid.addWidget(applyBtn, 6, 2, 1 , 1, Qt.AlignRight)
                     applyBtn.setFont(QFont("Arial",10))
                     applyBtn.setFixedWidth(100)
                     applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+                    logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
                     
                     sluitBtn = QPushButton('Close')
+                    logger.debug("__init__(parent=%s): sluitBtn → %s", parent, sluitBtn, extra={"event.action": "__init__"})
                     sluitBtn.clicked.connect(self.close)
             
                     grid.addWidget(sluitBtn, 6, 0, 1, 2, Qt.AlignRight)
                     sluitBtn.setFont(QFont("Arial",10))
                     sluitBtn.setFixedWidth(100)
                     sluitBtn.setStyleSheet("color: black;  background-color: gainsboro")
+                    logger.debug("__init__(self=%s,parent=%s): sluitBtn → %s", self, parent, sluitBtn, extra={"event.action": "__init__"})
                                 
                     grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 7, 0, 1, 3, Qt.AlignCenter)     
+                    logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                                                                               
                 def zkwerknChanged(self, text):
+                    logger.warning(">>> Entering zkwerknChanged(text=%s)", text, extra={"event.action": "zkwerknChanged", "logrite.text": text})
                     self.Werknummer.setText(text)
+                    logger.debug("<<< Exiting zkwerknChanged(text=%s)", text, extra={"event.action": "zkwerknChanged", "logrite.text": text})
                     
                 def artChanged(self,text):
+                    logger.warning(">>> Entering artChanged(text=%s)", text, extra={"event.action": "artChanged", "logrite.text": text})
                     self.Artikelnummer.setText(text)
+                    logger.debug("<<< Exiting artChanged(text=%s)", text, extra={"event.action": "artChanged", "logrite.text": text})
                     
                 def hoevChanged(self,text):
+                    logger.warning(">>> Entering hoevChanged(text=%s)", text, extra={"event.action": "hoevChanged", "logrite.text": text})
                     self.Hoeveelheid.setText(text)
+                    logger.debug("<<< Exiting hoevChanged(text=%s)", text, extra={"event.action": "hoevChanged", "logrite.text": text})
                                                             
                 def returnzkwerkn(self):
+                    logger.warning(">>> Entering returnzkwerkn()", extra={"event.action": "returnzkwerkn"})
+                    logger.debug("<<< Exiting returnzkwerkn()", extra={"event.action": "returnzkwerkn"})
                     return self.Werknummer.text()
                 
                 def returnart(self):
+                    logger.warning(">>> Entering returnart()", extra={"event.action": "returnart"})
+                    logger.debug("<<< Exiting returnart()", extra={"event.action": "returnart"})
                     return self.Artikelnummer.text()
                 
                 def returnhoev(self):
+                    logger.warning(">>> Entering returnhoev()", extra={"event.action": "returnhoev"})
+                    logger.debug("<<< Exiting returnhoev()", extra={"event.action": "returnhoev"})
                     return self.Hoeveelheid.text()
                                         
                 @staticmethod
                 def getData(parent=None):
+                    logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
                     dialog = Widget(parent)
+                    logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
                     dialog.exec_()
+                    logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
                     return [dialog.returnzkwerkn(), dialog.returnart(), dialog.returnhoev()]
                
             window = Widget()

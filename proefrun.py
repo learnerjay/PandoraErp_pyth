@@ -8,66 +8,96 @@ from PyQt5.QtCore import Qt, QRegExp, QAbstractTableModel
 from sqlalchemy import (Table, Column, Integer, String, Float, Boolean,\
                         ForeignKey,  MetaData, create_engine)
 from sqlalchemy.sql import select, and_
+import logging
+logger = logging.getLogger(__name__)
 
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def winSluit(self, m_email):
+    logger.warning(">>> Entering winSluit(m_email=<redacted>)", extra={"event.action": "winSluit"})
     self.close()
     maandPeriode(m_email)
+    logger.debug("<<< Exiting winSluit(m_email=<redacted>)", extra={"event.action": "winSluit"})
 
 def ongPeriode():
+    logger.warning(">>> Entering ongPeriode()", extra={"event.action": "ongPeriode"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Warning)
     msg.setText('No valid payment period specified!')
     msg.setWindowTitle('Control working hours')
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
+    logger.debug("ongPeriode(): msg → %s", msg, extra={"event.action": "ongPeriode"})
     msg.exec_()
+    logger.debug("<<< Exiting ongPeriode()", extra={"event.action": "ongPeriode"})
        
 def printGeg(mjrmnd):
+    logger.warning(">>> Entering printGeg(mjrmnd=%s)", mjrmnd, extra={"event.action": "printGeg", "logrite.mjrmnd": mjrmnd})
     if platform == 'win32':
         filename = '.\\forms\\Uren\\'+str(mjrmnd)+'.txt'
+        logger.debug("printGeg(mjrmnd=%s): filename → %s", mjrmnd, filename, extra={"event.action": "printGeg", "logrite.mjrmnd": mjrmnd})
         os.startfile(filename, "print")
     else:
         filename = './forms/Uren/'+str(mjrmnd)+'.txt'
         os.system('lpr '+filename)
+        logger.debug("<<< Exiting printGeg(mjrmnd=%s)", mjrmnd, extra={"event.action": "printGeg", "logrite.mjrmnd": mjrmnd})
         
 def selectRow(index):
+    logger.warning(">>> Entering selectRow(index=%s)", index, extra={"event.action": "selectRow", "logrite.index": index})
     #print('Recordnummer is: ', index.row())
     pass
+    logger.debug("<<< Exiting selectRow(index=%s)", index, extra={"event.action": "selectRow", "logrite.index": index})
                
 def toonGeg(mjrmnd):
+    logger.warning(">>> Entering toonGeg(mjrmnd=%s)", mjrmnd, extra={"event.action": "toonGeg", "logrite.mjrmnd": mjrmnd})
     class MyWindow(QDialog):
         def __init__(self, data_list, header, *args):
+            logger.warning(">>> Entering __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             QWidget.__init__(self, *args,)
             self.setGeometry(100, 50, 800, 600)
             self.setWindowTitle('Cluster Calculatie')
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             table_model = MyTableModel(self, data_list, header)
+            logger.debug("__init__(data_list=%s,header=%s): table_model → %s", data_list, header, table_model, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view = QTableView()
+            logger.debug("__init__(data_list=%s,header=%s): table_view → %s", data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             font = QFont("Arial", 10)
+            logger.debug("__init__(data_list=%s,header=%s): font → %s", data_list, header, font, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setFont(font)
             table_view.setModel(table_model)
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): table_view → %s", self, data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.resizeColumnsToContents()
             table_view.setSelectionBehavior(QTableView.SelectRows)
             table_view.clicked.connect(selectRow)
             layout = QVBoxLayout(self)
+            logger.debug("__init__(data_list=%s,header=%s): layout → %s", data_list, header, layout, extra={"event.action": "__init__", "logrite.data_list": data_list})
             layout.addWidget(table_view)
             self.setLayout(layout)
+            logger.debug("<<< Exiting __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
 
     class MyTableModel(QAbstractTableModel):
         def __init__(self, parent, mylist, header, *args):
+            logger.warning(">>> Entering __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             QAbstractTableModel.__init__(self, parent, *args)
+            logger.debug("<<< Exiting __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.mylist = mylist
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.mylist → %s", self, parent, mylist, header, self.mylist, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.header = header
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.header → %s", self, parent, mylist, header, self.header, extra={"event.action": "__init__", "logrite.mylist": mylist})
         def rowCount(self, parent):
+            logger.warning(">>> Entering rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
             return len(self.mylist)
         def columnCount(self, parent):
+            logger.warning(">>> Entering columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
             return len(self.mylist[0])
         def data(self, index, role):
+            logger.warning(">>> Entering data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             veld = self.mylist[index.row()][index.column()]
+            logger.debug("data(index=%s,role=%s): veld → %s", index, role, veld, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             if not index.isValid():
                 return None
             elif role == Qt.TextAlignmentRole and (type(veld) == float or type(veld) == int):
@@ -77,11 +107,15 @@ def toonGeg(mjrmnd):
             if type(veld) == float:
                 return '{:12.2f}'.format(veld)
             else:
+                logger.debug("<<< Exiting data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
                 return veld
         def headerData(self, col, orientation, role):
+            logger.warning(">>> Entering headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             self.font = QFont('Arial', 10)
+            logger.debug("headerData(col=%s,orientation=%s,role=%s): self.font → %s", col, orientation, role, self.font, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             if orientation == Qt.Horizontal and role == Qt.DisplayRole:
                 return self.header[col]
+            logger.debug("<<< Exiting headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             return None
                  
     header = ['Account number', 'First name', 'Infix', 'Surname', 'Hours', 'Booked']
@@ -104,71 +138,98 @@ def toonGeg(mjrmnd):
     win.exec_()
   
 def maandPeriode(m_email):
+    logger.warning(">>> Entering maandPeriode(m_email=<redacted>)", extra={"event.action": "maandPeriode"})
     import validZt
     class Widget(QDialog):
+        logger.debug("<<< Exiting maandPeriode(m_email=<redacted>)", extra={"event.action": "maandPeriode"})
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Specify period for wage specifications")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
     
             self.setFont(QFont('Arial', 10))
                
             self.Betaalperiode = QLabel()
+            logger.debug("__init__(parent=%s): self.Betaalperiode → %s", parent, self.Betaalperiode, extra={"event.action": "__init__"})
             betEdit = QLineEdit()
+            logger.debug("__init__(parent=%s): betEdit → %s", parent, betEdit, extra={"event.action": "__init__"})
             betEdit.setFixedWidth(100)
             betEdit.setFont(QFont("Arial",10))
+            logger.debug("__init__(self=%s,parent=%s): betEdit → %s", self, parent, betEdit, extra={"event.action": "__init__"})
             betEdit.textChanged.connect(self.betChanged)
             reg_ex = QRegExp('^[2]{1}[01]{1}[0-9]{2}[-][0-1]{1}[0-9]{1}$')
+            logger.debug("__init__(parent=%s): reg_ex → %s", parent, reg_ex, extra={"event.action": "__init__"})
             input_validator = QRegExpValidator(reg_ex, betEdit)
+            logger.debug("__init__(parent=%s): input_validator → %s", parent, input_validator, extra={"event.action": "__init__"})
             betEdit.setValidator(input_validator)
                             
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
     
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl , 0, 0, 1, 2)
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             grid.addWidget(logo , 0, 1, 1, 1, Qt.AlignRight)
                            
             grid.addWidget(QLabel('Payment period yyyy-mm'), 1, 0)
             grid.addWidget(betEdit, 1, 1)
               
             cancelBtn = QPushButton('Close')
+            logger.debug("__init__(parent=%s): cancelBtn → %s", parent, cancelBtn, extra={"event.action": "__init__"})
             cancelBtn.clicked.connect(lambda: windowSluit(self, m_email))
          
             applyBtn = QPushButton('Perform')
+            logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
             applyBtn.clicked.connect(self.accept)
                   
             grid.addWidget(applyBtn, 2, 1, 1 ,1, Qt.AlignRight)
             applyBtn.setFont(QFont("Arial",10))
             applyBtn.setFixedWidth(100)
             applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
         
             grid.addWidget(cancelBtn, 2, 0, 1 ,1, Qt.AlignRight)
             cancelBtn.setFont(QFont("Arial",10))
             cancelBtn.setFixedWidth(100)
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): cancelBtn → %s", self, parent, cancelBtn, extra={"event.action": "__init__"})
         
             grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 3, 0, 1, 2, Qt.AlignCenter)
             
             self.setLayout(grid)
             self.setGeometry(400, 300, 150, 150)
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                  
         def betChanged(self, text):
+            logger.warning(">>> Entering betChanged(text=%s)", text, extra={"event.action": "betChanged", "logrite.text": text})
             self.Betaalperiode.setText(text)
+            logger.debug("<<< Exiting betChanged(text=%s)", text, extra={"event.action": "betChanged", "logrite.text": text})
     
         def returnBetaalperiode(self):
+            logger.warning(">>> Entering returnBetaalperiode()", extra={"event.action": "returnBetaalperiode"})
+            logger.debug("<<< Exiting returnBetaalperiode()", extra={"event.action": "returnBetaalperiode"})
             return self.Betaalperiode.text()
     
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnBetaalperiode()]
      
     window = Widget()
@@ -181,9 +242,11 @@ def maandPeriode(m_email):
         maandPeriode(m_email)
   
 def controleUren(mjrmnd, m_email):
+    logger.warning(">>> Entering controleUren(mjrmnd=%s,m_email=<redacted>)", mjrmnd, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     mblad = 1
     rgl = 0
     metadata = MetaData()   
+    logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): metadata → %s", mjrmnd, metadata, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     werknemers = Table('werknemers', metadata,
         Column('werknemerID', Integer(), primary_key=True),
         Column('accountID', None, ForeignKey('accounts.accountID')))
@@ -206,12 +269,18 @@ def controleUren(mjrmnd, m_email):
         Column('lock', Boolean))
     
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): engine → %s", mjrmnd, engine, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     conn = engine.connect()
+    logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): conn → %s", mjrmnd, conn, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     selwerkn = select([werknemers, accounts]).where(werknemers.c\
         .accountID == accounts.c.accountID).order_by(werknemers.c.werknemerID)
+    logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): selwerkn → %s", mjrmnd, selwerkn, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     rpwerkn = conn.execute(selwerkn)
+    logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): rpwerkn → %s", mjrmnd, rpwerkn, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     selpar = select([params]).where(params.c.item == mjrmnd)
+    logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): selpar → %s", mjrmnd, selpar, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     rppar = conn.execute(selpar).first()
+    logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): rppar → %s", mjrmnd, rppar, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
     if not rppar:
           ongPeriode()
           maandPeriode(m_email)
@@ -219,10 +288,12 @@ def controleUren(mjrmnd, m_email):
         if rgl == 0 or rgl%57 == 0: 
             if platform == 'win32':
                 filename = '.\\forms\\Uren\\'+str(mjrmnd)+'.txt'
+                logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): filename → %s", mjrmnd, filename, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
                 csvfilename = './/forms//Uren//'+str(mjrmnd)+'.csv'
             else:
                 filename = './forms/Uren/'+str(mjrmnd)+'.txt'
                 csvfilename = './forms/Uren/'+str(mjrmnd)+'.csv' 
+                logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): csvfilename → %s", mjrmnd, csvfilename, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
             open (csvfilename, "w").write("")
             kop = \
     ("Control hours for wages payments of period "+str(mjrmnd)+" Page "+str(mblad)+"\n"+
@@ -244,7 +315,9 @@ def controleUren(mjrmnd, m_email):
         selwrkwnrln = select([wrkwnrln]).where(and_(record[0]==wrkwnrln.c.werknemerID,\
                 wrkwnrln.c.boekdatum.like(mjrmnd+'%')))\
             .order_by(wrkwnrln.c.werknemerID)
+        logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): selwrkwnrln → %s", mjrmnd, selwrkwnrln, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
         rpwrkwnrln = conn.execute(selwrkwnrln)  
+        logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): rpwrkwnrln → %s", mjrmnd, rpwrkwnrln, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
         for rec in rpwrkwnrln:
             if rec[5] == '100%':
                 uren100 = uren100+rec[4]
@@ -266,15 +339,18 @@ def controleUren(mjrmnd, m_email):
             gegevens = str(record[2])+' '+"{:8.8}".format(record[3])+' '+"{:16.16}"\
                           .format(record[4])+"{:>12.0f}".format(rppar[1])+\
                           "{:>12.2f}".format(urengemaakt)+'\n'
+            logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): gegevens → %s", mjrmnd, gegevens, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
             open (filename,'a').write(gegevens)
             csvgegevens = str(record[2])+'|'+record[3]+'|'+record[5]\
                +'|'+record[4]+'|'+"{:>12.0f}".format(rppar[1])+'|'+\
                "{:>12.2f}".format(urengemaakt)
+            logger.debug("controleUren(mjrmnd=%s,m_email=<redacted>): csvgegevens → %s", mjrmnd, csvgegevens, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
             open (csvfilename,'a').write(str(csvgegevens))
             open (csvfilename,'a').write('\n')
             rgl += 1
                             
     class Widget(QDialog):
+        logger.debug("<<< Exiting controleUren(mjrmnd=%s,m_email=<redacted>)", mjrmnd, extra={"event.action": "controleUren", "logrite.mjrmnd": mjrmnd})
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
             self.setWindowTitle("Control hours by period")
