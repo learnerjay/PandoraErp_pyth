@@ -7,52 +7,70 @@ from PyQt5.QtWidgets import QWidget, QTableView, QVBoxLayout,\
 from sqlalchemy import (Table, Column, Integer, String, Float, ForeignKey,\
                         MetaData, create_engine)
 from sqlalchemy.sql import select, and_
+import logging
+logger = logging.getLogger(__name__)
 
 def geenRecord():
+    logger.warning(">>> Entering geenRecord()", extra={"event.action": "geenRecord"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('No record found\ncreate another selection please!')
     msg.setWindowTitle('Request cluster articles')
+    logger.debug("geenRecord(): msg → %s", msg, extra={"event.action": "geenRecord"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenRecord()", extra={"event.action": "geenRecord"})
     
 def ongInvoer():
+    logger.warning(">>> Entering ongInvoer()", extra={"event.action": "ongInvoer"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Please re-enter incorrect input\nsearch term!')
     msg.setWindowTitle('Request cluster articles')
+    logger.debug("ongInvoer(): msg → %s", msg, extra={"event.action": "ongInvoer"})
     msg.exec_()
+    logger.debug("<<< Exiting ongInvoer()", extra={"event.action": "ongInvoer"})
     
 def geenRegels():
+    logger.warning(">>> Entering geenRegels()", extra={"event.action": "geenRegels"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('There are no article rules for this cluster yet!')
     msg.setWindowTitle('Request cluster articles')
+    logger.debug("geenRegels(): msg → %s", msg, extra={"event.action": "geenRegels"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenRegels()", extra={"event.action": "geenRegels"})
     
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
                 
 def zoeken(m_email):
+    logger.warning(">>> Entering zoeken(m_email=<redacted>)", extra={"event.action": "zoeken"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Cluster article lines")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     
             self.setFont(QFont('Arial', 10))
                               
             self.Keuze = QLabel()
+            logger.debug("__init__(parent=%s): self.Keuze → %s", parent, self.Keuze, extra={"event.action": "__init__"})
             k0Edit = QComboBox()
+            logger.debug("__init__(parent=%s): k0Edit → %s", parent, k0Edit, extra={"event.action": "__init__"})
             k0Edit.setFixedWidth(400)
             k0Edit.setFont(QFont("Arial",10))
             k0Edit.setStyleSheet("color: black;  background-color: #F8F7EE")
+            logger.debug("__init__(self=%s,parent=%s): k0Edit → %s", self, parent, k0Edit, extra={"event.action": "__init__"})
             k0Edit.addItem('                 Cluster Groups Sort Key')
             k0Edit.addItem('0. All clusters')
             k0Edit.addItem('AA-AL. Rails + welding assets')
@@ -67,10 +85,15 @@ def zoeken(m_email):
             k0Edit.activated[str].connect(self.k0Changed)
         
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
                           
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl , 0, 0, 1, 2)
                         
@@ -82,36 +105,50 @@ def zoeken(m_email):
             grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 3, 0, 1, 3, Qt.AlignCenter)
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             grid.addWidget(logo , 0, 1, 1, 1, Qt.AlignRight)
    
             applyBtn = QPushButton('Search')
+            logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
             applyBtn.clicked.connect(self.accept)
     
             grid.addWidget(applyBtn, 2, 1, 1, 1, Qt.AlignRight)
             applyBtn.setFont(QFont("Arial",10))
             applyBtn.setFixedWidth(100)
             applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
             
             cancelBtn = QPushButton('Close')
+            logger.debug("__init__(parent=%s): cancelBtn → %s", parent, cancelBtn, extra={"event.action": "__init__"})
             cancelBtn.clicked.connect(lambda: windowSluit(self, m_email))
     
             grid.addWidget(cancelBtn, 2, 0, 1 , 2, Qt.AlignCenter)
             cancelBtn.setFont(QFont("Arial",10))
             cancelBtn.setFixedWidth(100)
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): cancelBtn → %s", self, parent, cancelBtn, extra={"event.action": "__init__"})
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
            
         def k0Changed(self, text):
+            logger.warning(">>> Entering k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
             self.Keuze.setText(text)
+            logger.debug("<<< Exiting k0Changed(text=%s)", text, extra={"event.action": "k0Changed", "logrite.text": text})
                   
         def returnk0(self):
+            logger.warning(">>> Entering returnk0()", extra={"event.action": "returnk0"})
+            logger.debug("<<< Exiting returnk0()", extra={"event.action": "returnk0"})
             return self.Keuze.text()
                  
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnk0()]       
 
     window = Widget()
@@ -124,9 +161,12 @@ def zoeken(m_email):
     toonClusterartikelen(zoekterm, m_email)  
 
 def toonClusterartikelen(zoekterm, m_email):
+    logger.warning(">>> Entering toonClusterartikelen(zoekterm=%s,m_email=<redacted>)", zoekterm, extra={"event.action": "toonClusterartikelen", "logrite.zoekterm": zoekterm})
     import validZt
     class MyWindow(QDialog):
+        logger.debug("<<< Exiting toonClusterartikelen(zoekterm=%s,m_email=<redacted>)", zoekterm, extra={"event.action": "toonClusterartikelen", "logrite.zoekterm": zoekterm})
         def __init__(self, data_list, header, *args):
+            logger.warning(">>> Entering __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             QWidget.__init__(self, *args,)
             self.setGeometry(100, 50, 1800, 900)
             self.setWindowTitle('Request articles per cluster')
@@ -134,28 +174,42 @@ def toonClusterartikelen(zoekterm, m_email):
             self.setWindowFlags(self.windowFlags()| Qt.WindowSystemMenuHint |
                               Qt.WindowMinMaxButtonsHint)
             table_model = MyTableModel(self, data_list, header)
+            logger.debug("__init__(data_list=%s,header=%s): table_model → %s", data_list, header, table_model, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view = QTableView()
+            logger.debug("__init__(data_list=%s,header=%s): table_view → %s", data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): table_view → %s", self, data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setModel(table_model)
             font = QFont("Arial", 10)
+            logger.debug("__init__(data_list=%s,header=%s): font → %s", data_list, header, font, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setFont(font)
             table_view.resizeColumnsToContents()
             table_view.setSelectionBehavior(QTableView.SelectRows)
             table_view.clicked.connect(showSelection)
             layout = QVBoxLayout(self)
+            logger.debug("__init__(data_list=%s,header=%s): layout → %s", data_list, header, layout, extra={"event.action": "__init__", "logrite.data_list": data_list})
             layout.addWidget(table_view)
             self.setLayout(layout)
+            logger.debug("<<< Exiting __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
     
     class MyTableModel(QAbstractTableModel):
         def __init__(self, parent, mylist, header, *args):
+            logger.warning(">>> Entering __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             QAbstractTableModel.__init__(self, parent, *args)
+            logger.debug("<<< Exiting __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.mylist = mylist
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.mylist → %s", self, parent, mylist, header, self.mylist, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.header = header
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.header → %s", self, parent, mylist, header, self.header, extra={"event.action": "__init__", "logrite.mylist": mylist})
         def rowCount(self, parent):
+            logger.warning(">>> Entering rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
             return len(self.mylist)
         def columnCount(self, parent):
+            logger.warning(">>> Entering columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
             return len(self.mylist[0])
         def data(self, index, role):
+            logger.warning(">>> Entering data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             veld = self.mylist[index.row()][index.column()]
+            logger.debug("data(index=%s,role=%s): veld → %s", index, role, veld, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             if not index.isValid():
                 return None
             elif role == Qt.TextAlignmentRole and (type(veld) == float or type(veld) == int):
@@ -165,10 +219,13 @@ def toonClusterartikelen(zoekterm, m_email):
             if type(veld) == float:
                 return '{:12.2f}'.format(veld)
             else:
+                logger.debug("<<< Exiting data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
                 return veld
         def headerData(self, col, orientation, role):
+            logger.warning(">>> Entering headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             if orientation == Qt.Horizontal and role == Qt.DisplayRole:
                 return self.header[col]
+            logger.debug("<<< Exiting headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             return None
              
     header = ['Cluster number', 'Description', 'Price', 'Unit', 'Materials', 'Wages',\
@@ -234,9 +291,12 @@ def toonClusterartikelen(zoekterm, m_email):
         data_list += [(row)]
     
     def showSelection(idx):
+        logger.warning(">>> Entering showSelection(idx=%s)", idx, extra={"event.action": "showSelection", "logrite.idx": idx})
         clusternr = str(idx.data())
+        logger.debug("showSelection(idx=%s): clusternr → %s", idx, clusternr, extra={"event.action": "showSelection", "logrite.idx": idx})
         if idx.column() == 0:
             metadata = MetaData()
+            logger.debug("showSelection(idx=%s): metadata → %s", idx, metadata, extra={"event.action": "showSelection", "logrite.idx": idx})
             clusters = Table('clusters', metadata,
                 Column('clusterID', Integer, primary_key=True),
                 Column('omschrijving', String))
@@ -251,24 +311,31 @@ def toonClusterartikelen(zoekterm, m_email):
                 Column('hoeveelheid', Float))
     
             engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+            logger.debug("showSelection(idx=%s): engine → %s", idx, engine, extra={"event.action": "showSelection", "logrite.idx": idx})
             con = engine.connect()
+            logger.debug("showSelection(idx=%s): con → %s", idx, con, extra={"event.action": "showSelection", "logrite.idx": idx})
             selcl = select([cluster_artikelen, clusters, artikelen]).where(and_\
              (cluster_artikelen.c.clusterID == clusternr, cluster_artikelen.c.clusterID==\
               clusters.c.clusterID, cluster_artikelen.c.artikelID == artikelen.c.artikelID))
+            logger.debug("showSelection(idx=%s): selcl → %s", idx, selcl, extra={"event.action": "showSelection", "logrite.idx": idx})
             
             if con.execute(selcl).fetchone():
                 rpsel = con.execute(selcl)
             else:
                 geenRegels()
+                logger.debug("<<< Exiting showSelection(idx=%s)", idx, extra={"event.action": "showSelection", "logrite.idx": idx})
                 return
             regel = 0
             for row in rpsel:
                 regel += 1
                 class MainWindow(QDialog):
                     def __init__(self):
+                        logger.warning(">>> Entering __init__()", extra={"event.action": "__init__"})
                         QDialog.__init__(self)
                         
                         grid = QGridLayout()
+                        logger.debug("__init__(): grid → %s", grid, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): grid → %s", self, grid, extra={"event.action": "__init__"})
                         grid.setSpacing(20)
                         self.setWindowTitle("Request article lines per cluster")
                         self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -276,83 +343,114 @@ def toonClusterartikelen(zoekterm, m_email):
                         self.setFont(QFont('Arial', 10))   
                         
                         q1Edit = QLineEdit(str(row[5]))
+                        logger.debug("__init__(): q1Edit → %s", q1Edit, extra={"event.action": "__init__"})
                         q1Edit.setFixedWidth(400)
                         q1Edit .setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                         q1Edit.setDisabled(True)
+                        logger.debug("__init__(self=%s): q1Edit → %s", self, q1Edit, extra={"event.action": "__init__"})
                         
                         q6Edit = QLineEdit(str(row[2]))
+                        logger.debug("__init__(): q6Edit → %s", q6Edit, extra={"event.action": "__init__"})
                         q6Edit.setFixedWidth(150)
                         q6Edit.setAlignment(Qt.AlignRight)
                         q6Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                         q6Edit.setDisabled(True)
+                        logger.debug("__init__(self=%s): q6Edit → %s", self, q6Edit, extra={"event.action": "__init__"})
                                        
                         q2Edit = QLineEdit('{:12.2f}'.format(row[8]))
+                        logger.debug("__init__(): q2Edit → %s", q2Edit, extra={"event.action": "__init__"})
                         q2Edit.setFixedWidth(150)
                         q2Edit.setAlignment(Qt.AlignRight)
                         q2Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                         q2Edit.setDisabled(True)
+                        logger.debug("__init__(self=%s): q2Edit → %s", self, q2Edit, extra={"event.action": "__init__"})
                          
                         q3Edit = QLineEdit('{:12.2f}'.format(row[3]))
+                        logger.debug("__init__(): q3Edit → %s", q3Edit, extra={"event.action": "__init__"})
                         q3Edit.setFixedWidth(150)
                         q3Edit.setAlignment(Qt.AlignRight)
                         q3Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                         q3Edit.setDisabled(True)
+                        logger.debug("__init__(self=%s): q3Edit → %s", self, q3Edit, extra={"event.action": "__init__"})
                         
                         q5Edit = QLineEdit(str(row[7]))
+                        logger.debug("__init__(): q5Edit → %s", q5Edit, extra={"event.action": "__init__"})
                         q5Edit.setFixedWidth(400)
                         q5Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                         q5Edit.setDisabled(True)
+                        logger.debug("__init__(self=%s): q5Edit → %s", self, q5Edit, extra={"event.action": "__init__"})
                                                
                         grid = QGridLayout()
                         grid.setSpacing(20)
                         
                         lbl1 = QLabel('Cluster number')
+                        logger.debug("__init__(): lbl1 → %s", lbl1, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl1 → %s", self, lbl1, extra={"event.action": "__init__"})
                         lbl1.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                         grid.addWidget(lbl1, 1, 0)
                         
                         lbl2 = QLabel(clusternr)
+                        logger.debug("__init__(): lbl2 → %s", lbl2, extra={"event.action": "__init__"})
                         grid.addWidget(lbl2, 1, 1)
                         
                         lbl9 = QLabel('Line number: ')
+                        logger.debug("__init__(): lbl9 → %s", lbl9, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl9 → %s", self, lbl9, extra={"event.action": "__init__"})
                         lbl9.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                         grid.addWidget(lbl9, 1, 2)
                         
                         lbl10 = QLabel(str(regel))
+                        logger.debug("__init__(): lbl10 → %s", lbl10, extra={"event.action": "__init__"})
                         grid.addWidget(lbl10, 1, 3)
                                
                         lbl3 = QLabel('Cluster description')
+                        logger.debug("__init__(): lbl3 → %s", lbl3, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl3 → %s", self, lbl3, extra={"event.action": "__init__"})
                         lbl3.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                         grid.addWidget(lbl3, 2, 0)
                         grid.addWidget(q1Edit, 2, 1, 1, 3) 
                         
                         lbl8 = QLabel('Article number')
+                        logger.debug("__init__(): lbl8 → %s", lbl8, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl8 → %s", self, lbl8, extra={"event.action": "__init__"})
                         lbl8.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                         grid.addWidget(lbl8, 3, 0)
                         grid.addWidget(q6Edit, 3, 1)
                                                                 
                         lbl4 = QLabel('Article price')
+                        logger.debug("__init__(): lbl4 → %s", lbl4, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl4 → %s", self, lbl4, extra={"event.action": "__init__"})
                         lbl4.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                         grid.addWidget(lbl4, 4, 0)
                         grid.addWidget(q2Edit, 4, 1)
                         
                         lbl5 = QLabel('Amount\nArticles per cluster')
+                        logger.debug("__init__(): lbl5 → %s", lbl5, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl5 → %s", self, lbl5, extra={"event.action": "__init__"})
                         lbl5.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                         grid.addWidget(lbl5, 5, 0)
                         grid.addWidget(q3Edit, 5, 1)
                        
                         lbl7 = QLabel('Article description')
+                        logger.debug("__init__(): lbl7 → %s", lbl7, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl7 → %s", self, lbl7, extra={"event.action": "__init__"})
                         lbl7.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                         grid.addWidget(lbl7, 6, 0)
                         grid.addWidget(q5Edit, 6, 1, 1, 3)
                       
                         lbl = QLabel()
+                        logger.debug("__init__(): lbl → %s", lbl, extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): lbl → %s", self, lbl, extra={"event.action": "__init__"})
                         pixmap = QPixmap('./images/logos/verbinding.jpg')
+                        logger.debug("__init__(): pixmap → %s", pixmap, extra={"event.action": "__init__"})
                         lbl.setPixmap(pixmap)
                         grid.addWidget(lbl, 0, 0, 1, 2)
                         
                         logo = QLabel()
+                        logger.debug("__init__(): logo → %s", logo, extra={"event.action": "__init__"})
                         pixmap = QPixmap('./images/logos/logo.jpg')
                         logo.setPixmap(pixmap)
+                        logger.debug("__init__(self=%s): logo → %s", self, logo, extra={"event.action": "__init__"})
                         grid.addWidget(logo , 0, 3, 1 , 1, Qt.AlignRight)
                                                          
                         grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 8, 0, 1, 4, Qt.AlignCenter)
@@ -361,11 +459,14 @@ def toonClusterartikelen(zoekterm, m_email):
                         self.setGeometry(500, 300, 150, 150)
                 
                         applyBtn = QPushButton('Lines')
+                        logger.debug("__init__(): applyBtn → %s", applyBtn, extra={"event.action": "__init__"})
                         applyBtn.clicked.connect(self.accept)
                 
                         grid.addWidget(applyBtn, 7, 3, 1, 1, Qt.AlignRight)
                         applyBtn.setFont(QFont("Arial",10))
                         applyBtn.setFixedWidth(100)
+                        logger.debug("<<< Exiting __init__()", extra={"event.action": "__init__"})
+                        logger.debug("__init__(self=%s): applyBtn → %s", self, applyBtn, extra={"event.action": "__init__"})
                         applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
                                                                                                  
                 mainWin = MainWindow()

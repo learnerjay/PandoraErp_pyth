@@ -6,27 +6,36 @@ from PyQt5.QtGui import QFont, QIcon
 from PyQt5.QtWidgets import  QDialog, QWidget, QMessageBox, QTableView, QVBoxLayout
 from sqlalchemy import (Table, Column, Integer, String, MetaData, create_engine,\
                         Float, ForeignKey, select, and_)
+import logging
+logger = logging.getLogger(__name__)
 
 def geenBest(m_email):
+    logger.warning(">>> Entering geenBest(m_email=<redacted>)", extra={"event.action": "geenBest"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
     msg.setIcon(QMessageBox.Information)
     msg.setText('No invoices available for this customer yet!')
     msg.setWindowTitle('Printing Invoices')
+    logger.debug("geenBest(m_email=<redacted>): msg → %s", msg, extra={"event.action": "geenBest"})
     msg.exec_()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting geenBest(m_email=<redacted>)", extra={"event.action": "geenBest"})
 
 def printing():
+    logger.warning(">>> Entering printing()", extra={"event.action": "printing"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
     msg.setIcon(QMessageBox.Information)
     msg.setText('Wait printing starts')
     msg.setWindowTitle('Print web sale orders')
+    logger.debug("printing(): msg → %s", msg, extra={"event.action": "printing"})
     msg.exec_()
+    logger.debug("<<< Exiting printing()", extra={"event.action": "printing"})
     
 def printGeg(filename, movbestnr):
+    logger.warning(">>> Entering printGeg(filename=%s,movbestnr=%s)", filename, movbestnr, extra={"event.action": "printGeg", "logrite.filename": filename, "logrite.movbestnr": movbestnr})
     from sys import platform
     msgBox=QMessageBox()
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
@@ -35,6 +44,7 @@ def printGeg(filename, movbestnr):
     msgBox.setIcon(QMessageBox.Information)
     msgBox.setText("Do you want to print the invoice of order number "+str(movbestnr)+" ?");
     msgBox.setStandardButtons(QMessageBox.Yes)
+    logger.debug("printGeg(filename=%s,movbestnr=%s): msgBox → %s", filename, movbestnr, msgBox, extra={"event.action": "printGeg", "logrite.filename": filename, "logrite.movbestnr": movbestnr})
     msgBox.addButton(QMessageBox.No)
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
     msgBox.setDefaultButton(QMessageBox.Yes)
@@ -44,13 +54,18 @@ def printGeg(filename, movbestnr):
         else:
             os.system("lpr "+filename)
         printing()
+        logger.debug("<<< Exiting printGeg(filename=%s,movbestnr=%s)", filename, movbestnr, extra={"event.action": "printGeg", "logrite.filename": filename, "logrite.movbestnr": movbestnr})
     
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def kiesOrder(m_email):
+    logger.warning(">>> Entering kiesOrder(m_email=<redacted>)", extra={"event.action": "kiesOrder"})
     metadata = MetaData()
+    logger.debug("kiesOrder(m_email=<redacted>): metadata → %s", metadata, extra={"event.action": "kiesOrder"})
     orders_verkoop = Table('orders_verkoop', metadata,
         Column('ovbestelID', Integer, primary_key=True),
         Column('klantID', None, ForeignKey('klanten.klantID')),
@@ -74,10 +89,14 @@ def kiesOrder(m_email):
         Column('email', String),
         Column('telnr', String)) 
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("kiesOrder(m_email=<redacted>): engine → %s", engine, extra={"event.action": "kiesOrder"})
     con = engine.connect()
+    logger.debug("kiesOrder(m_email=<redacted>): con → %s", con, extra={"event.action": "kiesOrder"})
     selord = select([orders_verkoop, klanten, accounts]).where(and_(orders_verkoop.c.klantID == klanten.c.klantID,\
                 klanten.c.accountID == accounts.c.accountID, accounts.c.email == m_email))
+    logger.debug("kiesOrder(m_email=<redacted>): selord → %s", selord, extra={"event.action": "kiesOrder"})
     rpc = con.execute(selord).fetchone()
+    logger.debug("kiesOrder(m_email=<redacted>): rpc → %s", rpc, extra={"event.action": "kiesOrder"})
     if rpc:
         rpord = con.execute(selord)
     else:
@@ -85,12 +104,16 @@ def kiesOrder(m_email):
     
     mpostcode = rpc[14]
     mhuisnr = int(rpc[15])
+    logger.debug("kiesOrder(m_email=<redacted>): mhuisnr → %s", mhuisnr, extra={"event.action": "kiesOrder"})
     madres = checkpostcode(mpostcode,mhuisnr)
+    logger.debug("kiesOrder(m_email=<redacted>): madres → %s", madres, extra={"event.action": "kiesOrder"})
     mstraat = madres[0]
     mplaats = madres[1]
     
     class MyWindow(QDialog):
+        logger.debug("<<< Exiting kiesOrder(m_email=<redacted>)", extra={"event.action": "kiesOrder"})
         def __init__(self, data_list, header, *args):
+            logger.warning(">>> Entering __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             QWidget.__init__(self, *args,)
             self.setGeometry(50, 50, 900, 900)
             self.setWindowTitle('Print order invoices')
@@ -98,9 +121,13 @@ def kiesOrder(m_email):
             self.setWindowFlags(self.windowFlags()| Qt.WindowSystemMenuHint |
                               Qt.WindowMinMaxButtonsHint)
             table_model = MyTableModel(self, data_list, header)
+            logger.debug("__init__(data_list=%s,header=%s): table_model → %s", data_list, header, table_model, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view = QTableView()
+            logger.debug("__init__(data_list=%s,header=%s): table_view → %s", data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): table_view → %s", self, data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setModel(table_model)
             font = QFont("Arial", 10)
+            logger.debug("__init__(data_list=%s,header=%s): font → %s", data_list, header, font, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setFont(font)
             table_view.setColumnHidden(1,True)
             table_view.setColumnHidden(6,True)
@@ -118,19 +145,28 @@ def kiesOrder(m_email):
             table_view.setSelectionBehavior(QTableView.SelectRows)
             table_view.clicked.connect(printFactuur)
             layout = QVBoxLayout(self)
+            logger.debug("__init__(data_list=%s,header=%s): layout → %s", data_list, header, layout, extra={"event.action": "__init__", "logrite.data_list": data_list})
             layout.addWidget(table_view)
             self.setLayout(layout)
+            logger.debug("<<< Exiting __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
 
     class MyTableModel(QAbstractTableModel):
         def __init__(self, parent, mylist, header, *args):
+            logger.warning(">>> Entering __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             QAbstractTableModel.__init__(self, parent, *args)
+            logger.debug("<<< Exiting __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.mylist = mylist
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.mylist → %s", self, parent, mylist, header, self.mylist, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.header = header
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.header → %s", self, parent, mylist, header, self.header, extra={"event.action": "__init__", "logrite.mylist": mylist})
         def rowCount(self, parent):
+            logger.warning(">>> Entering rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
             return len(self.mylist)
         def columnCount(self, parent):
+            logger.warning(">>> Entering columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
             return len(self.mylist[0])
         def data(self, index, role):
+            logger.warning(">>> Entering data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             if not index.isValid():
                 return None
             elif role != Qt.DisplayRole:
@@ -141,10 +177,13 @@ def kiesOrder(m_email):
             elif type(veld) == int:
                 return '{:>9d}'.format(veld)
             else:
+                logger.debug("<<< Exiting data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
                 return str(veld)
         def headerData(self, col, orientation, role):
+            logger.warning(">>> Entering headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             if orientation == Qt.Horizontal and role == Qt.DisplayRole:
                 return self.header[col]
+            logger.debug("<<< Exiting headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             return None
       
     header = ['Order number','','Order date','Pay date', 'Delivery date','Total amount','', 'Account number',\
@@ -155,18 +194,23 @@ def kiesOrder(m_email):
         data_list += [(row)]
         
     def Heading(movbestnr, mblad):
+        logger.warning(">>> Entering Heading(movbestnr=%s,mblad=%s)", movbestnr, mblad, extra={"event.action": "Heading", "logrite.movbestnr": movbestnr, "logrite.mblad": mblad})
         kop=\
             ('Order number: '+ str(movbestnr)+'          Date: '+str(datetime.datetime.now())[0:10]+'      Order date: '+str(rpc[2])+' Page : '+str(mblad)+'\n'+
             '==============================================================================================\n'+
             'Articlenr  Description                         Unity   Number     Price   Subtotal        VAT \n'+
             '==============================================================================================\n')
+        logger.debug("<<< Exiting Heading(movbestnr=%s,mblad=%s)", movbestnr, mblad, extra={"event.action": "Heading", "logrite.movbestnr": movbestnr, "logrite.mblad": mblad})
         return(kop)
         
     def printFactuur(idx):
+        logger.warning(">>> Entering printFactuur(idx=%s)", idx, extra={"event.action": "printFactuur", "logrite.idx": idx})
         from sys import platform
         movbestnr = idx.data()
+        logger.debug("printFactuur(idx=%s): movbestnr → %s", idx, movbestnr, extra={"event.action": "printFactuur", "logrite.idx": idx})
         if idx.column() == 0:
             metadata = MetaData()
+            logger.debug("printFactuur(idx=%s): metadata → %s", idx, metadata, extra={"event.action": "printFactuur", "logrite.idx": idx})
             orders_verkoop_artikelen = Table('orders_verkoop_artikelen', metadata,
                 Column('ovaID', Integer, primary_key=True),
                 Column('ovbestelID', None, ForeignKey('orders_verkoop.ovbestelID')),
@@ -187,11 +231,15 @@ def kiesOrder(m_email):
                 Column('locatie_magazijn', String))
                 
             engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+            logger.debug("printFactuur(idx=%s): engine → %s", idx, engine, extra={"event.action": "printFactuur", "logrite.idx": idx})
             con = engine.connect()
+            logger.debug("printFactuur(idx=%s): con → %s", idx, con, extra={"event.action": "printFactuur", "logrite.idx": idx})
             selova = select([orders_verkoop_artikelen,artikelen]).where(and_(\
               orders_verkoop_artikelen.c.ovbestelID == movbestnr, orders_verkoop_artikelen\
               .c.artikelID == artikelen.c.artikelID)).order_by(orders_verkoop_artikelen.c.ovaID)
+            logger.debug("printFactuur(idx=%s): selova → %s", idx, selova, extra={"event.action": "printFactuur", "logrite.idx": idx})
             rpova = con.execute(selova)
+            logger.debug("printFactuur(idx=%s): rpova → %s", idx, rpova, extra={"event.action": "printFactuur", "logrite.idx": idx})
                 
             mblad = 1
             rgl = 0
@@ -199,6 +247,7 @@ def kiesOrder(m_email):
                 filename = '.\\forms\\Weborders_Facturen\\Web_order_bill_'+str(rpc[0])+'.txt'
             else:
                 filename = './forms/Weborders_Facturen/Web_order_bill_'+str(rpc[0])+'.txt'
+                logger.debug("printFactuur(idx=%s): filename → %s", idx, filename, extra={"event.action": "printFactuur", "logrite.idx": idx})
             adreskop=\
             ('\n\n\n\n\n\n\nBill\n\n'+rpc[10]+' '+rpc[11]+' '+rpc[12]+' '+rpc[13]+',\n'+\
              mstraat+' '+rpc[15]+rpc[16]+',\n'+\
@@ -209,6 +258,7 @@ def kiesOrder(m_email):
             for row in rpova:
                 if rgl == 0:
                     kop =  Heading(movbestnr, mblad)
+                    logger.debug("printFactuur(idx=%s): kop → %s", idx, kop, extra={"event.action": "printFactuur", "logrite.idx": idx})
                     open(filename, 'a').write(kop)
                     rgl = 16
                 elif rgl%57 == 0:
@@ -229,6 +279,7 @@ def kiesOrder(m_email):
             '==============================================================================================\n')
             open(filename,'a').write(tail)
         printGeg(filename, movbestnr)
+        logger.debug("<<< Exiting printFactuur(idx=%s)", idx, extra={"event.action": "printFactuur", "logrite.idx": idx})
             
     win = MyWindow(data_list, header)
     win.exec_()

@@ -9,34 +9,49 @@ from PyQt5.QtWidgets import QDialog, QLabel, QLineEdit, QGridLayout,\
         QPushButton, QMessageBox, QComboBox
 from sqlalchemy import (Table, Column, Integer, String, MetaData,\
                         create_engine, Float, select, and_)
+import logging
+logger = logging.getLogger(__name__)
 
 # colorpicker hex for graph line colors https://colors-picker.com/hex-color-picker/
 
 def jaarweek():
+    logger.warning(">>> Entering jaarweek()", extra={"event.action": "jaarweek"})
     dt = datetime.datetime.now()
+    logger.debug("jaarweek(): dt → %s", dt, extra={"event.action": "jaarweek"})
     week = str('0'+str(dt.isocalendar()[1]))[-2:]
+    logger.debug("jaarweek(): week → %s", week, extra={"event.action": "jaarweek"})
     jaar = str(dt.isocalendar()[0])
+    logger.debug("jaarweek(): jaar → %s", jaar, extra={"event.action": "jaarweek"})
     jrwk = jaar+week
+    logger.debug("<<< Exiting jaarweek()", extra={"event.action": "jaarweek"})
     return(jrwk)
     
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def sluit(self, m_email):
+    logger.warning(">>> Entering sluit(m_email=<redacted>)", extra={"event.action": "sluit"})
     self.close()
     zoekwk(m_email)   
+    logger.debug("<<< Exiting sluit(m_email=<redacted>)", extra={"event.action": "sluit"})
     
 def ongInvoer():
+    logger.warning(">>> Entering ongInvoer()", extra={"event.action": "ongInvoer"})
     msg = QMessageBox()
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Please re-enter incorrect input\nsearch term!')
     msg.setWindowTitle('Progress charts')
+    logger.debug("ongInvoer(): msg → %s", msg, extra={"event.action": "ongInvoer"})
     msg.exec_()
+    logger.debug("<<< Exiting ongInvoer()", extra={"event.action": "ongInvoer"})
  
 def zoekwk(m_email):
+    logger.warning(">>> Entering zoekwk(m_email=<redacted>)", extra={"event.action": "zoekwk"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -115,21 +130,32 @@ def zoekwk(m_email):
             sluitBtn.setStyleSheet("color: black;  background-color: gainsboro")
           
         def kChanged(self, text):
+            logger.warning(">>> Entering kChanged(text=%s)", text, extra={"event.action": "kChanged", "logrite.text": text})
             self.Keuze.setText(text)
+            logger.debug("<<< Exiting kChanged(text=%s)", text, extra={"event.action": "kChanged", "logrite.text": text})
             
         def zktermChanged(self, text):
+            logger.warning(">>> Entering zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
             self.Zoekterm.setText(text)
+            logger.debug("<<< Exiting zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
  
         def returnk(self):
+            logger.warning(">>> Entering returnk()", extra={"event.action": "returnk"})
+            logger.debug("<<< Exiting returnk()", extra={"event.action": "returnk"})
             return self.Keuze.text()
         
         def returnzkterm(self):
+            logger.warning(">>> Entering returnzkterm()", extra={"event.action": "returnzkterm"})
+            logger.debug("<<< Exiting returnzkterm()", extra={"event.action": "returnzkterm"})
             return self.Zoekterm.text()
         
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnk(),dialog.returnzkterm()]       
 
     window = Widget()
@@ -150,18 +176,23 @@ def zoekwk(m_email):
         zoekwk(m_email)
         
 def printGrafiek(keuze, jrwk, m_email):
+    logger.warning(">>> Entering printGrafiek(keuze=%s,jrwk=%s,m_email=<redacted>)", keuze, jrwk, extra={"event.action": "printGrafiek", "logrite.keuze": keuze, "logrite.jrwk": jrwk})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle('Financial graphs external works')
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             self.setWindowFlags(self.windowFlags()| Qt.WindowSystemMenuHint |
                               Qt.WindowMinMaxButtonsHint)
   
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
             
             metadata = MetaData()
+            logger.debug("__init__(parent=%s): metadata → %s", parent, metadata, extra={"event.action": "__init__"})
             resultaten = Table('resultaten', metadata,
                 Column('resID', Integer(), primary_key=True),
                 Column('statusweek', String),
@@ -185,6 +216,7 @@ def printGrafiek(keuze, jrwk, m_email):
                 Column('wdiensten', Float),
                 Column('bruto_winst', Float),
                 Column('boekweek', String))
+            logger.debug("__init__(parent=%s): resultaten → %s", parent, resultaten, extra={"event.action": "__init__"})
             params_graphs = Table('params_graphs', metadata,
                 Column('parID', Integer(), primary_key=True),
                 Column('item', String),
@@ -197,22 +229,31 @@ def printGrafiek(keuze, jrwk, m_email):
             con = engine.connect()
             
             selpar = select([params_graphs]).order_by(params_graphs.c.parID)
+            logger.debug("__init__(parent=%s): selpar → %s", parent, selpar, extra={"event.action": "__init__"})
             rppar = con.execute(selpar).fetchall()
+            logger.debug("__init__(parent=%s): rppar → %s", parent, rppar, extra={"event.action": "__init__"})
             bo_incr = rppar[9][3]/52   # budgeted turnover per week
             bw_incr = rppar[7][3]/52   # budgeted profit per week
                                           
             jaar = jrwk[0:4]
             engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+            logger.debug("__init__(parent=%s): engine → %s", parent, engine, extra={"event.action": "__init__"})
             con = engine.connect()
+            logger.debug("__init__(parent=%s): con → %s", parent, con, extra={"event.action": "__init__"})
             selres = select([resultaten]).where(and_(resultaten.c.boekweek == jrwk,\
               resultaten.c.statusweek.like(jaar+'%'))).order_by(resultaten.c.statusweek)
+            logger.debug("__init__(parent=%s): selres → %s", parent, selres, extra={"event.action": "__init__"})
             rpres = con.execute(selres)
+            logger.debug("__init__(parent=%s): rpres → %s", parent, rpres, extra={"event.action": "__init__"})
             if keuze == '1':
                 s1 = 2
                 s2 = 3
                 t1 = 'Costs total budgeted'
+                logger.debug("__init__(parent=%s): t1 → %s", parent, t1, extra={"event.action": "__init__"})
                 t2 = 'Costs total realised'
+                logger.debug("__init__(parent=%s): t2 → %s", parent, t2, extra={"event.action": "__init__"})
                 t3 = 'Costs total '
+                logger.debug("__init__(parent=%s): t3 → %s", parent, t3, extra={"event.action": "__init__"})
                 c1 = rppar[0][4]
                 c2 = rppar[0][5]
                 ysch =  rppar[0][2]    # 160000000
@@ -272,8 +313,10 @@ def printGrafiek(keuze, jrwk, m_email):
                 ysch = rppar[6][2]    # 10000000
             elif keuze == '8':
                 y3 = [0,]
+                logger.debug("__init__(parent=%s): y3 → %s", parent, y3, extra={"event.action": "__init__"})
                 y3val = 0
                 x1 = [0,]
+                logger.debug("__init__(parent=%s): x1 → %s", parent, x1, extra={"event.action": "__init__"})
                 xval1 = 0
                 # prognose winst
                 for teller in range(0,53):
@@ -300,8 +343,10 @@ def printGrafiek(keuze, jrwk, m_email):
                 ysch =  rppar[8][2]   #160000000
             elif keuze == 'A':
                 y4 = [0,]
+                logger.debug("__init__(parent=%s): y4 → %s", parent, y4, extra={"event.action": "__init__"})
                 y4val = 0
                 x2 =[0,]
+                logger.debug("__init__(parent=%s): x2 → %s", parent, x2, extra={"event.action": "__init__"})
                 xval2 = 0
                 #prognose omzet
                 for teller in range(0,53):
@@ -328,8 +373,11 @@ def printGrafiek(keuze, jrwk, m_email):
                 ysch =  rppar[10][2]    #30000000
       
             x = [0,]
+            logger.debug("__init__(parent=%s): x → %s", parent, x, extra={"event.action": "__init__"})
             y1 = [0,]
+            logger.debug("__init__(parent=%s): y1 → %s", parent, y1, extra={"event.action": "__init__"})
             y2 = [0,]
+            logger.debug("__init__(parent=%s): y2 → %s", parent, y2, extra={"event.action": "__init__"})
             idx = 0
             yval1 = 0
             yval2 = 0
@@ -342,6 +390,7 @@ def printGrafiek(keuze, jrwk, m_email):
                 idx += 1
   
             series1 = QLineSeries()
+            logger.debug("__init__(parent=%s): series1 → %s", parent, series1, extra={"event.action": "__init__"})
             if keuze == '8':
                 for t, val in zip(x1, y3):
                     series1.append(int(t), val)
@@ -352,40 +401,54 @@ def printGrafiek(keuze, jrwk, m_email):
                 for t, val in zip(x, y1):
                     series1.append(int(t), val)
             series2 = QLineSeries()
+            logger.debug("__init__(parent=%s): series2 → %s", parent, series2, extra={"event.action": "__init__"})
             for t, val in zip(x, y2):
                 series2.append(int(t), val)
                
             chart = QChart()
+            logger.debug("__init__(parent=%s): chart → %s", parent, chart, extra={"event.action": "__init__"})
             chart.addSeries(series1)
             chart.addSeries(series2)
              
             series1.setColor(QColor(c1))
+            logger.debug("__init__(self=%s,parent=%s): series1 → %s", self, parent, series1, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): series2 → %s", self, parent, series2, extra={"event.action": "__init__"})
             series2.setColor(QColor(c2))
             series1.setName(t1)
             series2.setName(t2)
             chart.legend().setVisible(True)
          
             font = QFont()
+            logger.debug("__init__(parent=%s): font → %s", parent, font, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): font → %s", self, parent, font, extra={"event.action": "__init__"})
             font.setPixelSize(22)
             chart.setTitleFont(font)
             chart.setTitle(t3+jaar)
             chart.setTitleBrush(QBrush(Qt.black))
+            logger.debug("__init__(self=%s,parent=%s): chart → %s", self, parent, chart, extra={"event.action": "__init__"})
             chart.legend().setLabelBrush(QColor(Qt.black))
   
             axisX = QCategoryAxis()
+            logger.debug("__init__(parent=%s): axisX → %s", parent, axisX, extra={"event.action": "__init__"})
             axisY = QCategoryAxis()
+            logger.debug("__init__(parent=%s): axisY → %s", parent, axisY, extra={"event.action": "__init__"})
         
             axisX.setTitleText('Year '+jaar+' - Week number')
             axisX.setTitleBrush(QBrush(Qt.black))
+            logger.debug("__init__(self=%s,parent=%s): axisX → %s", self, parent, axisX, extra={"event.action": "__init__"})
             font = QFont("Sans Serif")
             axisX.setTitleFont(font)
            
             axisPen = QPen(QColor(100,100,100))    # 100,100,100
+            logger.debug("__init__(parent=%s): axisPen → %s", parent, axisPen, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): axisPen → %s", self, parent, axisPen, extra={"event.action": "__init__"})
             axisPen.setWidth(3)
             axisX.setLinePen(axisPen)
             axisY.setLinePen(axisPen)
+            logger.debug("__init__(self=%s,parent=%s): axisY → %s", self, parent, axisY, extra={"event.action": "__init__"})
         
             axisBrush = QBrush(Qt.black)
+            logger.debug("__init__(parent=%s): axisBrush → %s", parent, axisBrush, extra={"event.action": "__init__"})
             axisX.setLabelsBrush(axisBrush)
             axisY.setLabelsBrush(axisBrush)
       
@@ -408,9 +471,13 @@ def printGrafiek(keuze, jrwk, m_email):
             #axisY.applyNiceNumbers() #enable by automatic Y scale
         
             Lfont = QFont("Sans Serif")         
+            logger.debug("__init__(parent=%s): Lfont → %s", parent, Lfont, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): Lfont → %s", self, parent, Lfont, extra={"event.action": "__init__"})
             Dfont = QFont("Sans Serif")
+            logger.debug("__init__(parent=%s): Dfont → %s", parent, Dfont, extra={"event.action": "__init__"})
             Lfont.setPixelSize(10)
             Dfont.setPixelSize(10)
+            logger.debug("__init__(self=%s,parent=%s): Dfont → %s", self, parent, Dfont, extra={"event.action": "__init__"})
             axisX.setLabelsFont(Dfont)
             axisY.setLabelsFont(Lfont)
             
@@ -431,17 +498,24 @@ def printGrafiek(keuze, jrwk, m_email):
             series2.attachAxis(axisY)
  
             self.chartView = QChartView(chart)
+            logger.debug("__init__(parent=%s): self.chartView → %s", parent, self.chartView, extra={"event.action": "__init__"})
             self.chartView.setRenderHint(QPainter.Antialiasing)
                      
             buttonPreview = QPushButton('Print preview')
+            logger.debug("__init__(parent=%s): buttonPreview → %s", parent, buttonPreview, extra={"event.action": "__init__"})
             buttonPreview.clicked.connect(self.handle_preview)
             buttonPreview.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): buttonPreview → %s", self, parent, buttonPreview, extra={"event.action": "__init__"})
             buttonPrint = QPushButton('Printing')
+            logger.debug("__init__(parent=%s): buttonPrint → %s", parent, buttonPrint, extra={"event.action": "__init__"})
             buttonPrint.clicked.connect(self.handle_print)
             buttonPrint.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): buttonPrint → %s", self, parent, buttonPrint, extra={"event.action": "__init__"})
             buttonSluit = QPushButton('Close')
+            logger.debug("__init__(parent=%s): buttonSluit → %s", parent, buttonSluit, extra={"event.action": "__init__"})
             buttonSluit.clicked.connect(lambda: sluit(self, m_email))
             buttonSluit.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): buttonSluit → %s", self, parent, buttonSluit, extra={"event.action": "__init__"})
             grid.addWidget(self.chartView, 0, 0, 0, 3)
             grid.addWidget(buttonSluit, 1, 0)
             grid.addWidget(buttonPrint, 1, 1)
@@ -449,31 +523,46 @@ def printGrafiek(keuze, jrwk, m_email):
                        
             self.setLayout(grid)
             self.setGeometry(200, 40, 1395, 930)
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             
         def handle_print(self):
+            logger.warning(">>> Entering handle_print()", extra={"event.action": "handle_print"})
             printer = QPrinter(QPrinter.HighResolution)
+            logger.debug("handle_print(): printer → %s", printer, extra={"event.action": "handle_print"})
+            logger.debug("handle_print(self=%s): printer → %s", self, printer, extra={"event.action": "handle_print"})
             printer.setOrientation(QPrinter.Landscape)                      
             dialog = QPrintDialog(printer, self)
+            logger.debug("handle_print(): dialog → %s", dialog, extra={"event.action": "handle_print"})
             if dialog.exec_() == QPrintDialog.Accepted:
                 self.handle_paint_request(printer)
+                logger.debug("<<< Exiting handle_print()", extra={"event.action": "handle_print"})
     
         def handle_preview(self):
+            logger.warning(">>> Entering handle_preview()", extra={"event.action": "handle_preview"})
             dialog = QPrintPreviewDialog()
+            logger.debug("handle_preview(): dialog → %s", dialog, extra={"event.action": "handle_preview"})
             dialog.setWindowIcon(QIcon('./images/logos/logo.jpg'))
             dialog.setWindowFlags(dialog.windowFlags()| Qt.WindowSystemMenuHint |
                                                       Qt.WindowMinMaxButtonsHint)
+            logger.debug("handle_preview(self=%s): dialog → %s", self, dialog, extra={"event.action": "handle_preview"})
             dialog.paintRequested.connect(self.handle_paint_request)
             dialog.resize(1470, 980)
             #dialog.setMinimumSize(1470, 980)
             dialog.exec_()
+            logger.debug("<<< Exiting handle_preview()", extra={"event.action": "handle_preview"})
     
         def handle_paint_request(self, printer):
+            logger.warning(">>> Entering handle_paint_request(printer=%s)", printer, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
+            logger.debug("handle_paint_request(self=%s,printer=%s): printer → %s", self, printer, printer, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
             printer.setPageOrientation(QPageLayout.Landscape)
             painter = QPainter(printer)            
+            logger.debug("handle_paint_request(printer=%s): painter → %s", printer, painter, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
             painter.setViewport(self.chartView.rect())
             painter.setWindow(self.chartView.rect()) 
+            logger.debug("handle_paint_request(self=%s,printer=%s): painter → %s", self, printer, painter, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
             self.chartView.render(painter)
             painter.end()
+            logger.debug("<<< Exiting handle_paint_request(printer=%s)", printer, extra={"event.action": "handle_paint_request", "logrite.printer": printer})
 
     win = Widget()
     win.exec_()

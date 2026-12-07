@@ -6,54 +6,75 @@ from PyQt5.QtCore import QRegExp, Qt
 from sqlalchemy import (Table, Column, Integer, String, MetaData,\
                             create_engine, update)
 from sqlalchemy.sql import select
+import logging
+logger = logging.getLogger(__name__)
   
 def invoerCancel():
+    logger.warning(">>> Entering invoerCancel()", extra={"event.action": "invoerCancel"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))   
     msg.setIcon(QMessageBox.Information)
     msg.setText('NIET ingevoerd!')
     msg.setWindowTitle('Gegevens')
+    logger.debug("invoerCancel(): msg → %s", msg, extra={"event.action": "invoerCancel"})
     msg.exec_()
+    logger.debug("<<< Exiting invoerCancel()", extra={"event.action": "invoerCancel"})
   
 def winzlevSluit(self, m_email):
+    logger.warning(">>> Entering winzlevSluit(m_email=<redacted>)", extra={"event.action": "winzlevSluit"})
     self.close()
     zoekLeverancier(m_email)    
+    logger.debug("<<< Exiting winzlevSluit(m_email=<redacted>)", extra={"event.action": "winzlevSluit"})
 
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def foutTelnr():
+    logger.warning(">>> Entering foutTelnr()", extra={"event.action": "foutTelnr"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Critical)
     msg.setText('geen 10 cijfers!')
     msg.setWindowTitle('Telefoonnummer!')
+    logger.debug("foutTelnr(): msg → %s", msg, extra={"event.action": "foutTelnr"})
     msg.exec_()
+    logger.debug("<<< Exiting foutTelnr()", extra={"event.action": "foutTelnr"})
     
 def foutLevnr():
+    logger.warning(">>> Entering foutLevnr()", extra={"event.action": "foutLevnr"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Critical)
     msg.setText('Leverancier niet aanwezig\nLeverancier bestaat niet!')
     msg.setWindowTitle('Leverancier')
+    logger.debug("foutLevnr(): msg → %s", msg, extra={"event.action": "foutLevnr"})
     msg.exec_()
+    logger.debug("<<< Exiting foutLevnr()", extra={"event.action": "foutLevnr"})
          
 def updateOK():
+    logger.warning(">>> Entering updateOK()", extra={"event.action": "updateOK"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Information)
     msg.setText('Je gegevens zijn aangepast!')
     msg.setWindowTitle('Gegevens!')
+    logger.debug("updateOK(): msg → %s", msg, extra={"event.action": "updateOK"})
     msg.exec_()
+    logger.debug("<<< Exiting updateOK()", extra={"event.action": "updateOK"})
            
 def _11check(martikelnr):
+    logger.warning(">>> Entering _11check(martikelnr=%s)", martikelnr, extra={"event.action": "_11check", "logrite.martikelnr": martikelnr})
     number = str(martikelnr)
+    logger.debug("_11check(martikelnr=%s): number → %s", martikelnr, number, extra={"event.action": "_11check", "logrite.martikelnr": martikelnr})
     total = 0       
+    logger.debug("_11check(martikelnr=%s): total → %s", martikelnr, total, extra={"event.action": "_11check", "logrite.martikelnr": martikelnr})
     fullnumber = number                       
     for i in range(8):
         total += int(fullnumber[i])*(9-i)
@@ -63,9 +84,11 @@ def _11check(martikelnr):
     if checkdigit == int(fullnumber[8]):
         return True
     else:
+        logger.debug("<<< Exiting _11check(martikelnr=%s)", martikelnr, extra={"event.action": "_11check", "logrite.martikelnr": martikelnr})
         return False
 
 def zoekLeverancier(m_email):     
+    logger.warning(">>> Entering zoekLeverancier(m_email=<redacted>)", extra={"event.action": "zoekLeverancier"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -123,9 +146,13 @@ def zoekLeverancier(m_email):
             self.setGeometry(500, 100, 150, 150)
     
         def levChanged(self, text):
+            logger.warning(">>> Entering levChanged(text=%s)", text, extra={"event.action": "levChanged", "logrite.text": text})
             self.Leverancier.setText(text)
+            logger.debug("<<< Exiting levChanged(text=%s)", text, extra={"event.action": "levChanged", "logrite.text": text})
     
         def returnLeverancier(self):
+            logger.warning(">>> Entering returnLeverancier()", extra={"event.action": "returnLeverancier"})
+            logger.debug("<<< Exiting returnLeverancier()", extra={"event.action": "returnLeverancier"})
             return self.Leverancier.text()
     
         @staticmethod
@@ -158,7 +185,9 @@ def zoekLeverancier(m_email):
         zoekLeverancier(m_email)
      
 def updateLeverancier(mlevnr, m_email):
+    logger.warning(">>> Entering updateLeverancier(mlevnr=%s,m_email=<redacted>)", mlevnr, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
     metadata = MetaData()
+    logger.debug("updateLeverancier(mlevnr=%s,m_email=<redacted>): metadata → %s", mlevnr, metadata, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
     leveranciers = Table('leveranciers', metadata,
         Column('leverancierID', Integer(), primary_key=True),
         Column('bedrijfsnaam', String),
@@ -171,10 +200,14 @@ def updateLeverancier(mlevnr, m_email):
         Column('postcode', String))       
               
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("updateLeverancier(mlevnr=%s,m_email=<redacted>): engine → %s", mlevnr, engine, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
     conn = engine.connect()
+    logger.debug("updateLeverancier(mlevnr=%s,m_email=<redacted>): conn → %s", mlevnr, conn, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
     sel = select([leveranciers]).\
             where(leveranciers.c.leverancierID == mlevnr)
+    logger.debug("updateLeverancier(mlevnr=%s,m_email=<redacted>): sel → %s", mlevnr, sel, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
     rplev = conn.execute(sel).first()
+    logger.debug("updateLeverancier(mlevnr=%s,m_email=<redacted>): rplev → %s", mlevnr, rplev, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
     if rplev:
         mlevnr = rplev[0]
         mbedrnaam = rplev[1]
@@ -184,86 +217,113 @@ def updateLeverancier(mlevnr, m_email):
         mtelnr = rplev[5]
         mhuisnr = rplev[6]
         mhuisnr = int(mhuisnr)
+        logger.debug("updateLeverancier(mlevnr=%s,m_email=<redacted>): mhuisnr → %s", mlevnr, mhuisnr, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
         mtoev = rplev[7]
         mpostcode = rplev[8]
         import postcode
         mstrtplts = postcode.checkpostcode(mpostcode,mhuisnr)
+        logger.debug("updateLeverancier(mlevnr=%s,m_email=<redacted>): mstrtplts → %s", mlevnr, mstrtplts, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
         mstraat = mstrtplts[0]
         mplaats = mstrtplts[1]
                                 
     class Widget(QDialog):
+        logger.debug("<<< Exiting updateLeverancier(mlevnr=%s,m_email=<redacted>)", mlevnr, extra={"event.action": "updateLeverancier", "logrite.mlevnr": mlevnr})
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Wijzigen leverancier")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
                                   
             self.setFont(QFont('Arial', 10))
                   
             self.Bedrijfsnaam = QLabel()
+            logger.debug("__init__(parent=%s): self.Bedrijfsnaam → %s", parent, self.Bedrijfsnaam, extra={"event.action": "__init__"})
             q3Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q3Edit → %s", parent, q3Edit, extra={"event.action": "__init__"})
             q3Edit.setText(mbedrnaam)
             q3Edit.setFixedWidth(540)
             q3Edit.setFont(QFont("Arial",10))
+            logger.debug("__init__(self=%s,parent=%s): q3Edit → %s", self, parent, q3Edit, extra={"event.action": "__init__"})
             q3Edit.textChanged.connect(self.q3Changed)
             reg_ex = QRegExp("^[^0-9]{1,50}$")
+            logger.debug("__init__(parent=%s): reg_ex → %s", parent, reg_ex, extra={"event.action": "__init__"})
             input_validator = QRegExpValidator(reg_ex, q3Edit)
+            logger.debug("__init__(parent=%s): input_validator → %s", parent, input_validator, extra={"event.action": "__init__"})
             q3Edit.setValidator(input_validator)
             
             self.Rechtsvorm = QLabel()
+            logger.debug("__init__(parent=%s): self.Rechtsvorm → %s", parent, self.Rechtsvorm, extra={"event.action": "__init__"})
             q5Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q5Edit → %s", parent, q5Edit, extra={"event.action": "__init__"})
             q5Edit.setText(mrechtsvorm)
             q5Edit.setFixedWidth(100)
             q5Edit.setFont(QFont("Arial",10))
+            logger.debug("__init__(self=%s,parent=%s): q5Edit → %s", self, parent, q5Edit, extra={"event.action": "__init__"})
             q5Edit.textChanged.connect(self.q5Changed)
             reg_ex = QRegExp("^[^0-9]{1,30}$")
             input_validator = QRegExpValidator(reg_ex, q5Edit)
             q5Edit.setValidator(input_validator)
             
             self.BTWnummer =  QLabel()
+            logger.debug("__init__(parent=%s): self.BTWnummer → %s", parent, self.BTWnummer, extra={"event.action": "__init__"})
             q2Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q2Edit → %s", parent, q2Edit, extra={"event.action": "__init__"})
             q2Edit.setText(str(mbtwnr))
             q2Edit.setDisabled(True)
             q2Edit.setFixedWidth(170)
             q2Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+            logger.debug("__init__(self=%s,parent=%s): q2Edit → %s", self, parent, q2Edit, extra={"event.action": "__init__"})
             q2Edit.textChanged.connect(self.q2Changed)
             reg_ex = QRegExp("^[A-Za-z]{2}[0-9]{9}[Bb]{1}[0-9]{2}$")
             input_validator = QRegExpValidator(reg_ex, q2Edit)
             q2Edit.setValidator(input_validator)
             
             self.KvKnummer =  QLabel()
+            logger.debug("__init__(parent=%s): self.KvKnummer → %s", parent, self.KvKnummer, extra={"event.action": "__init__"})
             q4Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q4Edit → %s", parent, q4Edit, extra={"event.action": "__init__"})
             q4Edit.setText(str(mkvknr))
             q4Edit.setFixedWidth(110)
             q4Edit.setDisabled(True)
             q4Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+            logger.debug("__init__(self=%s,parent=%s): q4Edit → %s", self, parent, q4Edit, extra={"event.action": "__init__"})
             q4Edit.textChanged.connect(self.q4Changed)
             reg_ex = QRegExp("^[0-9]{8}$")
             input_validator = QRegExpValidator(reg_ex, q4Edit)
             q4Edit.setValidator(input_validator)
             
             self.Straat =  QLabel()
+            logger.debug("__init__(parent=%s): self.Straat → %s", parent, self.Straat, extra={"event.action": "__init__"})
             q1Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q1Edit → %s", parent, q1Edit, extra={"event.action": "__init__"})
             q1Edit.setText(mstraat)
             q1Edit.setFixedWidth(500)
             q1Edit.setDisabled(True)
             q1Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+            logger.debug("__init__(self=%s,parent=%s): q1Edit → %s", self, parent, q1Edit, extra={"event.action": "__init__"})
             q1Edit.textChanged.connect(self.q1Changed)
     
             self.Huisnummer = QLabel()
+            logger.debug("__init__(parent=%s): self.Huisnummer → %s", parent, self.Huisnummer, extra={"event.action": "__init__"})
             q7Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q7Edit → %s", parent, q7Edit, extra={"event.action": "__init__"})
             q7Edit.setText(str(mhuisnr))
             q7Edit.setFixedWidth(60)
             q7Edit.setAlignment(Qt.AlignRight)
             q7Edit.setFont(QFont("Arial",10))
+            logger.debug("__init__(self=%s,parent=%s): q7Edit → %s", self, parent, q7Edit, extra={"event.action": "__init__"})
             q7Edit.textChanged.connect(self.q7Changed)
             reg_ex = QRegExp("^[0-9]{1,5}$")
             input_validator = QRegExpValidator(reg_ex, q7Edit)
             q7Edit.setValidator(input_validator)
         
             self.Toevoeging = QLabel()
+            logger.debug("__init__(parent=%s): self.Toevoeging → %s", parent, self.Toevoeging, extra={"event.action": "__init__"})
             q8Edit = QLineEdit('')
+            logger.debug("__init__(parent=%s): q8Edit → %s", parent, q8Edit, extra={"event.action": "__init__"})
             q8Edit.setFixedWidth(80)
             q8Edit.setFont(QFont("Arial",10))
+            logger.debug("__init__(self=%s,parent=%s): q8Edit → %s", self, parent, q8Edit, extra={"event.action": "__init__"})
             q8Edit.textChanged.connect(self.q8Changed)
             q8Edit.setText(mtoev)
             reg_ex = QRegExp("^[A-Za-z0-9-#]{0,10}")
@@ -271,10 +331,15 @@ def updateLeverancier(mlevnr, m_email):
             q8Edit.setValidator(input_validator)
             
             self.Postcode = QLabel()
+            logger.debug("__init__(parent=%s): self.Postcode → <redacted>", parent, extra={"event.action": "__init__"})
             q6Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q6Edit → %s", parent, q6Edit, extra={"event.action": "__init__"})
             q6Edit.setText(mpostcode)
             q6Edit.setFixedWidth(80)
+            logger.debug("__init__(self=%s,parent=%s): q6Edit → %s", self, parent, q6Edit, extra={"event.action": "__init__"})
             font = QFont("Arial",10)
+            logger.debug("__init__(parent=%s): font → %s", parent, font, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): font → %s", self, parent, font, extra={"event.action": "__init__"})
             font.setCapitalization(QFont.AllUppercase)
             q6Edit.setFont(font)
             q6Edit.textChanged.connect(self.q6Changed)
@@ -283,17 +348,23 @@ def updateLeverancier(mlevnr, m_email):
             q6Edit.setValidator(input_validator)
                
             self.Woonplaats =  QLabel()
+            logger.debug("__init__(parent=%s): self.Woonplaats → %s", parent, self.Woonplaats, extra={"event.action": "__init__"})
             q15Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q15Edit → %s", parent, q15Edit, extra={"event.action": "__init__"})
             q15Edit.setText(mplaats)
             q15Edit.setFixedWidth(400)
             q15Edit.setDisabled(True)
             q15Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+            logger.debug("__init__(self=%s,parent=%s): q15Edit → %s", self, parent, q15Edit, extra={"event.action": "__init__"})
             q15Edit.textChanged.connect(self.q15Changed)
                
             self.Telefoonnr = QLabel()
+            logger.debug("__init__(parent=%s): self.Telefoonnr → %s", parent, self.Telefoonnr, extra={"event.action": "__init__"})
             q13Edit = QLineEdit('')
+            logger.debug("__init__(parent=%s): q13Edit → %s", parent, q13Edit, extra={"event.action": "__init__"})
             q13Edit.setFixedWidth(120)
             q13Edit.setFont(QFont("Arial",10))
+            logger.debug("__init__(self=%s,parent=%s): q13Edit → %s", self, parent, q13Edit, extra={"event.action": "__init__"})
             q13Edit.textChanged.connect(self.q13Changed)
             q13Edit.setText(mtelnr)
             reg_ex = QRegExp("^[0]{1}[0-9]{9}$")
@@ -301,25 +372,35 @@ def updateLeverancier(mlevnr, m_email):
             q13Edit.setValidator(input_validator)
             
             self.Leveranciernummer =  QLabel()
+            logger.debug("__init__(parent=%s): self.Leveranciernummer → %s", parent, self.Leveranciernummer, extra={"event.action": "__init__"})
             q14Edit = QLineEdit()
+            logger.debug("__init__(parent=%s): q14Edit → %s", parent, q14Edit, extra={"event.action": "__init__"})
             q14Edit.setText(str(mlevnr))
             q14Edit.setAlignment(Qt.AlignRight)
             q14Edit.setFixedWidth(120)
             q14Edit.setDisabled(True)
             q14Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+            logger.debug("__init__(self=%s,parent=%s): q14Edit → %s", self, parent, q14Edit, extra={"event.action": "__init__"})
             q14Edit.textChanged.connect(self.q14Changed)
             
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(20)
             
             lbl = QLabel()
+            logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/verbinding.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             lbl.setPixmap(pixmap)
             grid.addWidget(lbl , 0, 0)
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
             logo.setPixmap(pixmap)
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             grid.addWidget(logo , 0, 1, 1, 2, Qt.AlignRight)
    
             self.setFont(QFont('Arial', 10))
@@ -363,94 +444,146 @@ def updateLeverancier(mlevnr, m_email):
             grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 11, 1, 1, 1)
               
             cancelBtn = QPushButton('Sluiten')
+            logger.debug("__init__(parent=%s): cancelBtn → %s", parent, cancelBtn, extra={"event.action": "__init__"})
             cancelBtn.clicked.connect(lambda: winzlevSluit(self, m_email))
             
             applyBtn = QPushButton('Wijzigen')
+            logger.debug("__init__(parent=%s): applyBtn → %s", parent, applyBtn, extra={"event.action": "__init__"})
             applyBtn.clicked.connect(self.accept)
                        
             grid.addWidget(applyBtn, 10, 2, 1, 1, Qt.AlignRight)
             applyBtn.setFont(QFont("Arial",10))
             applyBtn.setFixedWidth(100)
             applyBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): applyBtn → %s", self, parent, applyBtn, extra={"event.action": "__init__"})
         
             grid.addWidget(cancelBtn, 9, 2, 1, 1, Qt.AlignRight)
             cancelBtn.setFont(QFont("Arial",10))
             cancelBtn.setFixedWidth(100)
             cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
+            logger.debug("__init__(self=%s,parent=%s): cancelBtn → %s", self, parent, cancelBtn, extra={"event.action": "__init__"})
             
             self.setLayout(grid)
             self.setGeometry(500, 100, 150, 150)
+            logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
           
         def q3Changed(self, text):
+            logger.warning(">>> Entering q3Changed(text=%s)", text, extra={"event.action": "q3Changed", "logrite.text": text})
             self.Bedrijfsnaam.setText(text)
+            logger.debug("<<< Exiting q3Changed(text=%s)", text, extra={"event.action": "q3Changed", "logrite.text": text})
                     
         def q5Changed(self, text):
+            logger.warning(">>> Entering q5Changed(text=%s)", text, extra={"event.action": "q5Changed", "logrite.text": text})
             self.Rechtsvorm.setText(text)
+            logger.debug("<<< Exiting q5Changed(text=%s)", text, extra={"event.action": "q5Changed", "logrite.text": text})
             
         def q2Changed(self, text):
+            logger.warning(">>> Entering q2Changed(text=%s)", text, extra={"event.action": "q2Changed", "logrite.text": text})
             self.BTWnummer.setText(text)      
+            logger.debug("<<< Exiting q2Changed(text=%s)", text, extra={"event.action": "q2Changed", "logrite.text": text})
             
         def q4Changed(self, text):
+            logger.warning(">>> Entering q4Changed(text=%s)", text, extra={"event.action": "q4Changed", "logrite.text": text})
             self.KvKnummer.setText(text)
+            logger.debug("<<< Exiting q4Changed(text=%s)", text, extra={"event.action": "q4Changed", "logrite.text": text})
       
         def q1Changed(self, text):
+            logger.warning(">>> Entering q1Changed(text=%s)", text, extra={"event.action": "q1Changed", "logrite.text": text})
             self.Straat.setText(text)
+            logger.debug("<<< Exiting q1Changed(text=%s)", text, extra={"event.action": "q1Changed", "logrite.text": text})
                   
         def q7Changed(self, text):
+            logger.warning(">>> Entering q7Changed(text=%s)", text, extra={"event.action": "q7Changed", "logrite.text": text})
             self.Huisnummer.setText(text)
+            logger.debug("<<< Exiting q7Changed(text=%s)", text, extra={"event.action": "q7Changed", "logrite.text": text})
     
         def q8Changed(self, text):
+            logger.warning(">>> Entering q8Changed(text=%s)", text, extra={"event.action": "q8Changed", "logrite.text": text})
             self.Toevoeging.setText(text)          
+            logger.debug("<<< Exiting q8Changed(text=%s)", text, extra={"event.action": "q8Changed", "logrite.text": text})
     
         def q6Changed(self, text):
+            logger.warning(">>> Entering q6Changed(text=%s)", text, extra={"event.action": "q6Changed", "logrite.text": text})
             self.Postcode.setText(text)
+            logger.debug("<<< Exiting q6Changed(text=%s)", text, extra={"event.action": "q6Changed", "logrite.text": text})
             
         def q15Changed(self, text):
+            logger.warning(">>> Entering q15Changed(text=%s)", text, extra={"event.action": "q15Changed", "logrite.text": text})
             self.Woonplaats.setText(text)
+            logger.debug("<<< Exiting q15Changed(text=%s)", text, extra={"event.action": "q15Changed", "logrite.text": text})
               
         def q13Changed(self, text):
+            logger.warning(">>> Entering q13Changed(text=%s)", text, extra={"event.action": "q13Changed", "logrite.text": text})
             self.Telefoonnr.setText(text)
+            logger.debug("<<< Exiting q13Changed(text=%s)", text, extra={"event.action": "q13Changed", "logrite.text": text})
             
         def q14Changed(self, text):
+            logger.warning(">>> Entering q14Changed(text=%s)", text, extra={"event.action": "q14Changed", "logrite.text": text})
             self.Leveranciernummer.setText(text)
+            logger.debug("<<< Exiting q14Changed(text=%s)", text, extra={"event.action": "q14Changed", "logrite.text": text})
                 
         def returnBedrijfsnaam(self):
+            logger.warning(">>> Entering returnBedrijfsnaam()", extra={"event.action": "returnBedrijfsnaam"})
+            logger.debug("<<< Exiting returnBedrijfsnaam()", extra={"event.action": "returnBedrijfsnaam"})
             return self.Bedrijfsnaam.text()
         
         def returnRechtsvorm(self):
+            logger.warning(">>> Entering returnRechtsvorm()", extra={"event.action": "returnRechtsvorm"})
+            logger.debug("<<< Exiting returnRechtsvorm()", extra={"event.action": "returnRechtsvorm"})
             return self.Rechtsvorm.text()
     
         def returnBTWnummer(self):
+            logger.warning(">>> Entering returnBTWnummer()", extra={"event.action": "returnBTWnummer"})
+            logger.debug("<<< Exiting returnBTWnummer()", extra={"event.action": "returnBTWnummer"})
             return self.BTWnummer.text()
         
         def returnKvKnummer(self):
+            logger.warning(">>> Entering returnKvKnummer()", extra={"event.action": "returnKvKnummer"})
+            logger.debug("<<< Exiting returnKvKnummer()", extra={"event.action": "returnKvKnummer"})
             return self.KvKnummer.text()
         
         def returnStraat(self):
+            logger.warning(">>> Entering returnStraat()", extra={"event.action": "returnStraat"})
+            logger.debug("<<< Exiting returnStraat()", extra={"event.action": "returnStraat"})
             return self.Straat.text()
    
         def returnHuisnummer(self):
+            logger.warning(">>> Entering returnHuisnummer()", extra={"event.action": "returnHuisnummer"})
+            logger.debug("<<< Exiting returnHuisnummer()", extra={"event.action": "returnHuisnummer"})
             return self.Huisnummer.text()
     
         def returnToevoeging(self):
+            logger.warning(">>> Entering returnToevoeging()", extra={"event.action": "returnToevoeging"})
+            logger.debug("<<< Exiting returnToevoeging()", extra={"event.action": "returnToevoeging"})
             return self.Toevoeging.text()
     
         def returnPostcode(self):
+            logger.warning(">>> Entering returnPostcode()", extra={"event.action": "returnPostcode"})
+            logger.debug("<<< Exiting returnPostcode()", extra={"event.action": "returnPostcode"})
             return self.Postcode.text()
         
         def returnWoonplaats(self):
+            logger.warning(">>> Entering returnWoonplaats()", extra={"event.action": "returnWoonplaats"})
+            logger.debug("<<< Exiting returnWoonplaats()", extra={"event.action": "returnWoonplaats"})
             return self.Woonplaats.text()
            
         def returnTelefoonnummer(self):
+            logger.warning(">>> Entering returnTelefoonnummer()", extra={"event.action": "returnTelefoonnummer"})
+            logger.debug("<<< Exiting returnTelefoonnummer()", extra={"event.action": "returnTelefoonnummer"})
             return self.Telefoonnr.text()   
     
         def returnLeveranciernummer(self):
+            logger.warning(">>> Entering returnLeveranciernummer()", extra={"event.action": "returnLeveranciernummer"})
+            logger.debug("<<< Exiting returnLeveranciernummer()", extra={"event.action": "returnLeveranciernummer"})
             return self.Leveranciernummer.text() 
          
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnBedrijfsnaam(), dialog.returnRechtsvorm(),\
                     dialog.returnBTWnummer(), dialog.returnKvKnummer(),\
                     dialog.returnStraat(),dialog.returnHuisnummer(),\

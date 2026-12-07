@@ -6,6 +6,8 @@ from PyQt5.QtGui import (QRegExpValidator, QFont, QPixmap, QIcon, QColor, QMovie
 from PyQt5.QtCore import (Qt, QRegExp, QAbstractTableModel, QSize)
 from sqlalchemy import (Table, Column, Integer, String, Float, ForeignKey,
                         MetaData, create_engine, select, update, insert, and_, func)
+import logging
+logger = logging.getLogger(__name__)
 
 metadata = MetaData()
 orders_inkoop = Table('orders_inkoop', metadata,
@@ -96,8 +98,11 @@ leveranciers = Table('leveranciers', metadata,
     Column('toevoeging', String))
 
 def _11check(mwerknr):
+    logger.warning(">>> Entering _11check(mwerknr=%s)", mwerknr, extra={"event.action": "_11check", "logrite.mwerknr": mwerknr})
     number = str(mwerknr)
+    logger.debug("_11check(mwerknr=%s): number → %s", mwerknr, number, extra={"event.action": "_11check", "logrite.mwerknr": mwerknr})
     total = 0
+    logger.debug("_11check(mwerknr=%s): total → %s", mwerknr, total, extra={"event.action": "_11check", "logrite.mwerknr": mwerknr})
     fullnumber = number
     for i in range(8):
         total += int(fullnumber[i])*(9-i)
@@ -105,13 +110,17 @@ def _11check(mwerknr):
     if checkdigit == int(fullnumber[8]):
         return True
     else:
+        logger.debug("<<< Exiting _11check(mwerknr=%s)", mwerknr, extra={"event.action": "_11check", "logrite.mwerknr": mwerknr})
         return False
 
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
 
 def noRecords():
+    logger.warning(">>> Entering noRecords()", extra={"event.action": "noRecords"})
     msg = QMessageBox()
     msg.setFont(QFont("Arial", 10))
     msg.setStyleSheet("color: black;  background-color: gainsboro")
@@ -119,9 +128,12 @@ def noRecords():
     msg.setIcon(QMessageBox.Warning)
     msg.setText('No items found for the given selection!')
     msg.setWindowTitle('Purchase orders equipment')
+    logger.debug("noRecords(): msg → %s", msg, extra={"event.action": "noRecords"})
     msg.exec_()
+    logger.debug("<<< Exiting noRecords()", extra={"event.action": "noRecords"})
 
 def foutInvoer():
+    logger.warning(">>> Entering foutInvoer()", extra={"event.action": "foutInvoer"})
     msg = QMessageBox()
     msg.setFont(QFont("Arial", 10))
     msg.setStyleSheet("color: black;  background-color: gainsboro")
@@ -129,9 +141,12 @@ def foutInvoer():
     msg.setIcon(QMessageBox.Warning)
     msg.setText('No required input. Re-enter data!')
     msg.setWindowTitle('Purchase orders equipment')
+    logger.debug("foutInvoer(): msg → %s", msg, extra={"event.action": "foutInvoer"})
     msg.exec_()
+    logger.debug("<<< Exiting foutInvoer()", extra={"event.action": "foutInvoer"})
 
 def foutWerknr():
+    logger.warning(">>> Entering foutWerknr()", extra={"event.action": "foutWerknr"})
     msg = QMessageBox()
     msg.setFont(QFont("Arial", 10))
     msg.setStyleSheet("color: black;  background-color: gainsboro")
@@ -139,9 +154,12 @@ def foutWerknr():
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Incorrect worknumber!')
     msg.setWindowTitle('Purchase orders equipment')
+    logger.debug("foutWerknr(): msg → %s", msg, extra={"event.action": "foutWerknr"})
     msg.exec_()
+    logger.debug("<<< Exiting foutWerknr()", extra={"event.action": "foutWerknr"})
 
 def  reservDone(message):
+    logger.warning(">>> Entering reservDone(message=%s)", message, extra={"event.action": "reservDone", "logrite.message": message})
     msg = QMessageBox()
     msg.setFont(QFont("Arial", 10))
     msg.setStyleSheet("color: black;  background-color: gainsboro")
@@ -149,9 +167,12 @@ def  reservDone(message):
     msg.setIcon(QMessageBox.Information)
     msg.setText(message)
     msg.setWindowTitle('Order-reservations for equipment')
+    logger.debug("reservDone(message=%s): msg → %s", message, msg, extra={"event.action": "reservDone", "logrite.message": message})
     msg.exec_()
+    logger.debug("<<< Exiting reservDone(message=%s)", message, extra={"event.action": "reservDone", "logrite.message": message})
 
 def wijzigOK(ordernr):
+    logger.warning(">>> Entering wijzigOK(ordernr=%s)", ordernr, extra={"event.action": "wijzigOK", "logrite.ordernr": ordernr})
     msg = QMessageBox()
     msg.setFont(QFont("Arial", 10))
     msg.setStyleSheet("color: black;  background-color: gainsboro")
@@ -159,9 +180,12 @@ def wijzigOK(ordernr):
     msg.setIcon(QMessageBox.Information)
     msg.setText('Changing order '+str(ordernr)+' was successful!')
     msg.setWindowTitle('Order-reservations for equipment')
+    logger.debug("wijzigOK(ordernr=%s): msg → %s", ordernr, msg, extra={"event.action": "wijzigOK", "logrite.ordernr": ordernr})
     msg.exec_()
+    logger.debug("<<< Exiting wijzigOK(ordernr=%s)", ordernr, extra={"event.action": "wijzigOK", "logrite.ordernr": ordernr})
 
 def orderingOK(message):
+    logger.warning(">>> Entering orderingOK(message=%s)", message, extra={"event.action": "orderingOK", "logrite.message": message})
     msg = QMessageBox()
     msg.setFont(QFont("Arial", 10))
     msg.setStyleSheet("color: black;  background-color: gainsboro")
@@ -169,23 +193,33 @@ def orderingOK(message):
     msg.setIcon(QMessageBox.Information)
     msg.setText(message)
     msg.setWindowTitle('Ordering equipment')
+    logger.debug("orderingOK(message=%s): msg → %s", message, msg, extra={"event.action": "orderingOK", "logrite.message": message})
     msg.exec_()
+    logger.debug("<<< Exiting orderingOK(message=%s)", message, extra={"event.action": "orderingOK", "logrite.message": message})
 
 def printing():
+    logger.warning(">>> Entering printing()", extra={"event.action": "printing"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Information)
     msg.setText('Wait printing starts')
     msg.setWindowTitle('Print Equipment orders')
+    logger.debug("printing(): msg → %s", msg, extra={"event.action": "printing"})
     msg.exec_()
+    logger.debug("<<< Exiting printing()", extra={"event.action": "printing"})
 
 def printOrder(ordernr):
+    logger.warning(">>> Entering printOrder(ordernr=%s)", ordernr, extra={"event.action": "printOrder", "logrite.ordernr": ordernr})
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("printOrder(ordernr=%s): engine → %s", ordernr, engine, extra={"event.action": "printOrder", "logrite.ordernr": ordernr})
     con = engine.connect()
+    logger.debug("printOrder(ordernr=%s): con → %s", ordernr, con, extra={"event.action": "printOrder", "logrite.ordernr": ordernr})
     selprint = select([orders_inkoop_materieel, leveranciers]).where(orders_inkoop_materieel.c.orderinkoopID == ordernr, \
                                     leveranciers.c.leverancierID == orders_inkoop_materieel.c.leverancierID)
+    logger.debug("printOrder(ordernr=%s): selprint → %s", ordernr, selprint, extra={"event.action": "printOrder", "logrite.ordernr": ordernr})
     rpprint = con.execute(selprint).first()
+    logger.debug("printOrder(ordernr=%s): rpprint → %s", ordernr, rpprint, extra={"event.action": "printOrder", "logrite.ordernr": ordernr})
     from postcode import checkpostcode
     street, residence = checkpostcode(rpprint[22], int(rpprint[23]))
     rgl = 0
@@ -199,6 +233,7 @@ def printOrder(ordernr):
         filename = '.\\forms\\Equipment_Orders\\EquipmentOrder_' + str(rpprint[1]) + '.txt'
     else:
         filename = './forms/Equipment_Orders/EquipmentOrder_' + str(rpprint[1]) + '.txt'
+        logger.debug("printOrder(ordernr=%s): filename → %s", ordernr, filename, extra={"event.action": "printOrder", "logrite.ordernr": ordernr})
     adreskop = \
         ('\n\n\n\n\n\n\nOrder\n\n' + rpprint[17] + ' ' + rpprint[18] + ',\n' + \
          street + ' ' + rpprint[23] + rpprint[24] + ',\n' + \
@@ -227,18 +262,25 @@ def printOrder(ordernr):
     else:
         os.system("lpr " + filename)
     printing()
+    logger.debug("<<< Exiting printOrder(ordernr=%s)", ordernr, extra={"event.action": "printOrder", "logrite.ordernr": ordernr})
 
 def maak11proef(basisnr):
+   logger.warning(">>> Entering maak11proef(basisnr=%s)", basisnr, extra={"event.action": "maak11proef", "logrite.basisnr": basisnr})
    basisnr = str(basisnr)
    basisnr = str((int(basisnr[0:8]))+int(1))
+   logger.debug("maak11proef(basisnr=%s): basisnr → %s", basisnr, basisnr, extra={"event.action": "maak11proef", "logrite.basisnr": basisnr})
    total = 0
+   logger.debug("maak11proef(basisnr=%s): total → %s", basisnr, total, extra={"event.action": "maak11proef", "logrite.basisnr": basisnr})
    for i in range(int(8)):
        total += int(basisnr[i])*(int(9)-i)
    checkdigit = total % 11 % 10
    basisuitnr = basisnr+str(checkdigit)
+   logger.debug("maak11proef(basisnr=%s): basisuitnr → %s", basisnr, basisuitnr, extra={"event.action": "maak11proef", "logrite.basisnr": basisnr})
+   logger.debug("<<< Exiting maak11proef(basisnr=%s)", basisnr, extra={"event.action": "maak11proef", "logrite.basisnr": basisnr})
    return basisuitnr
 
 def calKeuze(m_email, auth1, auth2, auth3):
+    logger.warning(">>> Entering calKeuze(m_email=<redacted>,auth1=%s,auth2=%s,auth3=%s)", auth1, auth2, auth3, extra={"event.action": "calKeuze", "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -351,6 +393,7 @@ def calKeuze(m_email, auth1, auth2, auth3):
             self.k0Edit.currentIndexChanged.connect(k0Changed)
 
             def werknrChanged():
+                logger.warning(">>> Entering werknrChanged()", extra={"event.action": "werknrChanged"})
                 self.werknrEdit.setText(self.werknrEdit.text())
             self.werknrEdit.textChanged.connect(werknrChanged)
 
@@ -390,6 +433,7 @@ def calKeuze(m_email, auth1, auth2, auth3):
     window.exec_()
 
 def bepaalMatch(m_email, mchoice, mwerknr, auth1, auth2, auth3):
+    logger.warning(">>> Entering bepaalMatch(m_email=<redacted>,mchoice=%s,mwerknr=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, auth1, auth2, auth3, extra={"event.action": "bepaalMatch", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     if (len(str(mwerknr)) < 9 or  _11check(mwerknr) == False) :
         foutWerknr()
         return
@@ -428,10 +472,13 @@ def bepaalMatch(m_email, mchoice, mwerknr, auth1, auth2, auth3):
         rpcal = conn.execute(selcal)
     else:
         foutInvoer()
+        logger.debug("<<< Exiting bepaalMatch(m_email=<redacted>,mchoice=%s,mwerknr=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, auth1, auth2, auth3, extra={"event.action": "bepaalMatch", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
         return
 
     class Widget(QDialog):
+        logger.error("Exception in bepaalMatch(m_email=<redacted>,mchoice=%s,mwerknr=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, auth1, auth2, auth3, exc_info=True, extra={"event.action": "bepaalMatch", "event.category": "process", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
         def __init__(self, data_list, header, *args):
+            logger.warning(">>> Entering __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             QWidget.__init__(self, *args, )
             self.setWindowTitle('Reservation / Order / View Equipment')
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -441,26 +488,37 @@ def bepaalMatch(m_email, mchoice, mwerknr, auth1, auth2, auth3):
             self.setFont(QFont('Arial', 10))
 
             grid = QGridLayout()
+            logger.debug("__init__(data_list=%s,header=%s): grid → %s", data_list, header, grid, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): grid → %s", self, data_list, header, grid, extra={"event.action": "__init__", "logrite.data_list": data_list})
             grid.setSpacing(20)
 
             pyqt = QLabel()
+            logger.debug("__init__(data_list=%s,header=%s): pyqt → %s", data_list, header, pyqt, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): pyqt → %s", self, data_list, header, pyqt, extra={"event.action": "__init__", "logrite.data_list": data_list})
             movie = QMovie('./images/logos/pyqt.gif')
+            logger.debug("__init__(data_list=%s,header=%s): movie → %s", data_list, header, movie, extra={"event.action": "__init__", "logrite.data_list": data_list})
             pyqt.setMovie(movie)
             movie.setScaledSize(QSize(240, 80))
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): movie → %s", self, data_list, header, movie, extra={"event.action": "__init__", "logrite.data_list": data_list})
             movie.start()
             grid.addWidget(pyqt, 1, 0, 1, 2)
 
             logo = QLabel()
+            logger.debug("__init__(data_list=%s,header=%s): logo → %s", data_list, header, logo, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): logo → %s", self, data_list, header, logo, extra={"event.action": "__init__", "logrite.data_list": data_list})
             pixmap = QPixmap('./images/logos/logo.jpg')
+            logger.debug("__init__(data_list=%s,header=%s): pixmap → %s", data_list, header, pixmap, extra={"event.action": "__init__", "logrite.data_list": data_list})
             logo.setPixmap(pixmap)
             grid.addWidget(logo, 1, 9, 1, 1, Qt.AlignRight)
 
             if mchoice == 1:
                 orderBtn = QPushButton('Reservation orders')
+                logger.debug("__init__(data_list=%s,header=%s): orderBtn → %s", data_list, header, orderBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
                 orderBtn.clicked.connect(lambda: insertOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self))
             elif mchoice == 2:
                 orderBtn = QPushButton('Ordering / Modify Orders')
                 orderBtn.setDisabled(True)
+                logger.debug("__init__(self=%s,data_list=%s,header=%s): orderBtn → %s", self, data_list, header, orderBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
                 modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self)
                 self.close()
                 calKeuze(m_email, auth1, auth2, auth3)
@@ -481,10 +539,12 @@ def bepaalMatch(m_email, mchoice, mwerknr, auth1, auth2, auth3):
             grid.addWidget(orderBtn, 1, 7, 1, 3,  Qt.AlignBottom)
 
             closeBtn = QPushButton('Close')
+            logger.debug("__init__(data_list=%s,header=%s): closeBtn → %s", data_list, header, closeBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
             closeBtn.clicked.connect(self.close)
 
             closeBtn.setFont(QFont("Arial", 10))
             closeBtn.setFixedWidth(100)
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): closeBtn → %s", self, data_list, header, closeBtn, extra={"event.action": "__init__", "logrite.data_list": data_list})
 
             grid.addWidget(closeBtn, 1, 6, 1, 1, Qt.AlignRight | Qt.AlignBottom)
             grid.addWidget(QLabel('\u00A9 2017 all rights reserved dj.jansen@casema.nl'), 1, 5, 1, 1, Qt.AlignCenter | Qt.AlignBottom)
@@ -493,31 +553,47 @@ def bepaalMatch(m_email, mchoice, mwerknr, auth1, auth2, auth3):
             self.setGeometry(50, 50, 1600, 900)
 
             table_model = MyTableModel(self, data_list, header)
+            logger.debug("__init__(data_list=%s,header=%s): table_model → %s", data_list, header, table_model, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view = QTableView()
+            logger.debug("__init__(data_list=%s,header=%s): table_view → %s", data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): table_view → %s", self, data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setModel(table_model)
             font = QFont("Arial", 10)
+            logger.debug("__init__(data_list=%s,header=%s): font → %s", data_list, header, font, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setFont(font)
             table_view.resizeColumnsToContents()
             table_view.setSelectionBehavior(QTableView.SelectRows)
             grid.addWidget(table_view, 0, 0, 1, 10)
+            logger.debug("<<< Exiting __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
 
     class MyTableModel(QAbstractTableModel):
         def __init__(self, parent, mylist, header, *args):
+            logger.warning(">>> Entering __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             QAbstractTableModel.__init__(self, parent, *args)
+            logger.debug("<<< Exiting __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.mylist = mylist
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.mylist → %s", self, parent, mylist, header, self.mylist, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.header = header
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.header → %s", self, parent, mylist, header, self.header, extra={"event.action": "__init__", "logrite.mylist": mylist})
 
         def rowCount(self, parent):
+            logger.warning(">>> Entering rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
+            logger.debug("<<< Exiting rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
             return len(self.mylist)
 
         def columnCount(self, parent):
+            logger.warning(">>> Entering columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
             try:
                 return len(self.mylist[0])
             except:
+                logger.error("Exception in columnCount(parent=%s)", parent, exc_info=True, extra={"event.action": "columnCount", "event.category": "process"})
+                logger.debug("<<< Exiting columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
                 return 0
 
         def data(self, index, role):
+            logger.warning(">>> Entering data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             veld = self.mylist[index.row()][index.column()]
+            logger.debug("data(index=%s,role=%s): veld → %s", index, role, veld, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             if not index.isValid():
                 return None
             elif role == Qt.TextAlignmentRole and (type(veld) == float or type(veld) == int):
@@ -527,11 +603,14 @@ def bepaalMatch(m_email, mchoice, mwerknr, auth1, auth2, auth3):
             if type(veld) == float:
                 return '{:12.2f}'.format(veld)
             else:
+                logger.debug("<<< Exiting data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
                 return veld
 
         def headerData(self, col, orientation, role):
+            logger.warning(">>> Entering headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             if orientation == Qt.Horizontal and role == Qt.DisplayRole:
                 return self.header[col]
+            logger.debug("<<< Exiting headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             return None
 
     header = ['Work number','Work Description', 'ClusterID', 'Cluster Description', 'Unit', 'Number', 'Services number',
@@ -562,24 +641,31 @@ def bepaalMatch(m_email, mchoice, mwerknr, auth1, auth2, auth3):
     win.exec_()
 
 def insertOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
+    logger.warning(">>> Entering insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, nlist, auth1, auth2, auth3, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     nlist = sorted(nlist)
+    logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): nlist → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, nlist, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     size = len(nlist)
+    logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): size → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, size, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     for size in range(-len(nlist), -1):
         if nlist[size][0] == nlist[size + 1][0]:
             nlist[size + 1][4] = round(nlist[size][4] + nlist[size + 1][4], 2)
             nlist[size + 1][6] = round(nlist[size + 1][6] + nlist[size][6], 2)
             del nlist[size]
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): engine → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, engine, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     con = engine.connect()
+    logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): con → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, con, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     # next loop of compressed nlist
     # produce an order for each row
     matname = ''
+    logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): matname → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, matname, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     for item in nlist:
         if item[7] == 1:
             try:
                 matnr = (con.execute(select([func.max(orders_inkoop_materieel.c.order_inkoop_materieelID, type_=Integer)])).scalar())
                 matnr += 1
             except:
+                logger.error("Exception in insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, nlist, auth1, auth2, auth3, exc_info=True, extra={"event.action": "insertOrders", "event.category": "process", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
                 matnr = 1
             try:
                 ordnr = (con.execute(select([func.max(orders_inkoop.c.orderinkoopID, type_=Integer)])).scalar())
@@ -588,16 +674,21 @@ def insertOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                 ordnr = 400000003
             try:
                 upd = update(calculaties).where(calculaties.c.koppelnummer == mwerknr).values(verwerkt = 2)
+                logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): upd → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, upd, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
                 con.execute(upd)
                 ins_inkoop = insert(orders_inkoop).values(orderinkoopID = ordnr, status = 2)
+                logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): ins_inkoop → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, ins_inkoop, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
                 con.execute(ins_inkoop)
                 insertres = insert(orders_inkoop_materieel).values(order_inkoop_materieelID = matnr, orderinkoopID = ordnr,
                     servicesID = item[0], services_omschr = item[1], werknummerID = item[2], werk_omschr = item[3],
                     uren_opdracht = item[4], uurtarief = item[5], bedrag_opdracht = item[6], status = 2)
+                logger.debug("insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): insertres → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, insertres, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
                 con.execute(insertres)
                 matname = matname+'Order: '+str(ordnr)+', Equipment: '+str(matnr)+' , '+str(item[0])+' , '+str(item[1])+('\n')
             except Exception as e:
+                logger.error("Exception in insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, str(e), exc_info=True, extra={"event.action": "insertOrders", "event.category": "process", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
                 noRecords()
+                logger.debug("<<< Exiting insertOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, nlist, auth1, auth2, auth3, extra={"event.action": "insertOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
                 return
 
     message = 'Reservations are done for: \n'+matname
@@ -606,8 +697,11 @@ def insertOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
     calKeuze(m_email, auth1,auth2,auth3)
 
 def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
+    logger.warning(">>> Entering modifyOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, nlist, auth1, auth2, auth3, extra={"event.action": "modifyOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("modifyOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): engine → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, engine, extra={"event.action": "modifyOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     con = engine.connect()
+    logger.debug("modifyOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): con → %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, con, extra={"event.action": "modifyOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
 
     try:
         if mchoice < 3 or mchoice == 8:
@@ -653,8 +747,11 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
               order_by(orders_inkoop_materieel.c.servicesID))
         rpord = con.execute(selord)
     except Exception as e:
+        logger.error("Exception in modifyOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s): %s", mchoice, mwerknr, nlist, auth1, auth2, auth3, str(e), exc_info=True, extra={"event.action": "modifyOrders", "event.category": "process", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
         print(str(e))
+        logger.debug("<<< Exiting modifyOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, nlist, auth1, auth2, auth3, extra={"event.action": "modifyOrders", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
     class Widget(QDialog):
+        logger.error("Exception in modifyOrders(m_email=<redacted>,mchoice=%s,mwerknr=%s,nlist=%s,auth1=%s,auth2=%s,auth3=%s)", mchoice, mwerknr, nlist, auth1, auth2, auth3, exc_info=True, extra={"event.action": "modifyOrders", "event.category": "process", "logrite.mchoice": mchoice, "logrite.mwerknr": mwerknr, "logrite.nlist": nlist, "logrite.auth1": auth1, "logrite.auth2": auth2, "logrite.auth3": auth3})
         def __init__(self, data_list, header, *args):
             QWidget.__init__(self, *args, )
             self.setWindowTitle('Ordering / Modify orders')
@@ -744,11 +841,14 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
         data_list += [(row)]
 
     def chooseInkooporder(idx):
+        logger.warning(">>> Entering chooseInkooporder(idx=%s)", idx, extra={"event.action": "chooseInkooporder", "logrite.idx": idx})
         ordernr = idx.data()
+        logger.debug("chooseInkooporder(idx=%s): ordernr → %s", idx, ordernr, extra={"event.action": "chooseInkooporder", "logrite.idx": idx})
         if idx.column() == 0:
             try:
                 selorder = select([orders_inkoop_materieel, orders_inkoop]).where(and_(orders_inkoop.c.orderinkoopID ==
                              ordernr, orders_inkoop_materieel.c.orderinkoopID == orders_inkoop.c.orderinkoopID))
+                logger.debug("chooseInkooporder(idx=%s): selorder → %s", idx, selorder, extra={"event.action": "chooseInkooporder", "logrite.idx": idx})
                 rporder = con.execute(selorder).first()
             except Exception as e:
                 print(str(e))
@@ -759,12 +859,15 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                             leveranciers.c.postcode, leveranciers.c.huisnummer]).order_by(leveranciers.c.bedrijfsnaam)
                 rplev = con.execute(sellev)
             except:
+                logger.error("Exception in chooseInkooporder(idx=%s)", idx, exc_info=True, extra={"event.action": "chooseInkooporder", "event.category": "process", "logrite.idx": idx})
                 noRecords()
+                logger.debug("<<< Exiting chooseInkooporder(idx=%s)", idx, extra={"event.action": "chooseInkooporder", "logrite.idx": idx})
                 return
 
             class Widget(QDialog):
                 def __init__(self, parent=None):
                     super(Widget, self).__init__(parent)
+                    logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                     self.setWindowTitle("Ordering Modify Equipment for "+mwerknr)
                     self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
 
@@ -772,29 +875,37 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
 
                     #Purchase order
                     inkorderEdit = QLineEdit(str(ordernr))
+                    logger.debug("__init__(parent=%s): inkorderEdit → %s", parent, inkorderEdit, extra={"event.action": "__init__"})
                     inkorderEdit.setDisabled(True)
                     inkorderEdit.setAlignment(Qt.AlignRight)
                     inkorderEdit.setFixedWidth(100)
                     inkorderEdit.setFont(QFont("Arial", 10))
+                    logger.debug("__init__(self=%s,parent=%s): inkorderEdit → %s", self, parent, inkorderEdit, extra={"event.action": "__init__"})
 
                     # Work number
                     werknrEdit = QLineEdit(str(mwerknr))
+                    logger.debug("__init__(parent=%s): werknrEdit → %s", parent, werknrEdit, extra={"event.action": "__init__"})
                     werknrEdit.setFixedWidth(100)
                     werknrEdit.setAlignment(Qt.AlignRight)
                     werknrEdit.setDisabled(True)
                     werknrEdit.setFont(QFont("Arial", 10))
+                    logger.debug("__init__(self=%s,parent=%s): werknrEdit → %s", self, parent, werknrEdit, extra={"event.action": "__init__"})
 
                     # Start planned
                     self.q3Edit = QLineEdit(rporder[7])
+                    logger.debug("__init__(parent=%s): self.q3Edit → %s", parent, self.q3Edit, extra={"event.action": "__init__"})
                     self.q3Edit.setCursorPosition(0)
                     self.q3Edit.setFixedWidth(130)
                     self.q3Edit.setFont(QFont("Arial", 10))
                     reg_ex = QRegExp('^[2]{1}[0]{1}[0-9]{2}[-]{1}[0-1]{1}[0-9]{1}[-]{1}[0-3]{1}[0-9]{1}$')
+                    logger.debug("__init__(parent=%s): reg_ex → %s", parent, reg_ex, extra={"event.action": "__init__"})
                     input_validator = QRegExpValidator(reg_ex, self.q3Edit)
+                    logger.debug("__init__(parent=%s): input_validator → %s", parent, input_validator, extra={"event.action": "__init__"})
                     self.q3Edit.setValidator(input_validator)
 
                     # Finish planned
                     self.q4Edit = QLineEdit(rporder[9])
+                    logger.debug("__init__(parent=%s): self.q4Edit → %s", parent, self.q4Edit, extra={"event.action": "__init__"})
                     self.q4Edit.setCursorPosition(0)
                     self.q4Edit.setFixedWidth(130)
                     self.q4Edit.setFont(QFont("Arial", 10))
@@ -804,6 +915,7 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
 
                     # Supplier
                     self.k0Edit = QComboBox()
+                    logger.debug("__init__(parent=%s): self.k0Edit → %s", parent, self.k0Edit, extra={"event.action": "__init__"})
                     self.k0Edit.setFixedWidth(400)
                     self.k0Edit.setFont(QFont("Arial", 10))
                     self.k0Edit.setStyleSheet('color: black; background-color: #F8F7EE')
@@ -817,20 +929,29 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                         k += 1
 
                     grid = QGridLayout()
+                    logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
                     grid.setSpacing(20)
 
                     lblord = QLabel('              Ordering / View Equipment    ')
+                    logger.debug("__init__(parent=%s): lblord → %s", parent, lblord, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lblord → %s", self, parent, lblord, extra={"event.action": "__init__"})
                     lblord.setStyleSheet("font: 18pt Comic Sans MS; color: black ; background-color: #D9E1DF")
                     grid.addWidget(lblord, 1, 0, 1, 4, Qt.AlignCenter)
 
                     lbl = QLabel()
+                    logger.debug("__init__(parent=%s): lbl → %s", parent, lbl, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl → %s", self, parent, lbl, extra={"event.action": "__init__"})
                     pixmap = QPixmap('./images/logos/verbinding.jpg')
+                    logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
                     lbl.setPixmap(pixmap)
                     grid.addWidget(lbl, 1, 0)
 
                     self.setFont(QFont('Arial', 10))
 
                     lbl1 = QLabel('Order number')
+                    logger.debug("__init__(parent=%s): lbl1 → %s", parent, lbl1, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl1 → %s", self, parent, lbl1, extra={"event.action": "__init__"})
                     lbl1.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
                     grid.addWidget(lbl1, 5, 0)
                     grid.addWidget(inkorderEdit, 5, 1)
@@ -846,6 +967,7 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                         strstatus = 'calculation'
                     elif mstatus == 1:
                         strstatus = 'work linked'
+                        logger.debug("__init__(parent=%s): strstatus → %s", parent, strstatus, extra={"event.action": "__init__"})
                     elif mstatus == 2:
                         strstatus = 'reserved'
                     elif mstatus == 3:
@@ -861,19 +983,26 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                     if mstatus > 2:
                         sellev1 = select([leveranciers]).where(and_(leveranciers.c.leverancierID == orders_inkoop.c.leverancierID,
                                 orders_inkoop.c.orderinkoopID == ordernr))
+                        logger.debug("__init__(parent=%s): sellev1 → %s", parent, sellev1, extra={"event.action": "__init__"})
                         rplev1 = con.execute(sellev1).first()
+                        logger.debug("__init__(parent=%s): rplev1 → %s", parent, rplev1, extra={"event.action": "__init__"})
                         orderdate = rporder[15]
                         lbl3 = QLabel('Equipment: ' + str(rporder[12]) + '  ' + rporder[13])
+                        logger.debug("__init__(parent=%s): lbl3 → %s", parent, lbl3, extra={"event.action": "__init__"})
                         grid.addWidget(lbl3, 6, 2, 1, 2)
                         lbl4 = QLabel('Supplier   : ' + str(rplev1[0])+'\n'+rplev1[1]+' '+rplev1[2])
+                        logger.debug("__init__(parent=%s): lbl4 → %s", parent, lbl4, extra={"event.action": "__init__"})
                         grid.addWidget(lbl4, 9, 2, 1, 2)
                         lbl6 = QLabel('Budgeted hours : ' + str(round(rporder[4], 2)) + '\nHourly tariff       :   ' + str(round(rporder[5], 2)))
+                        logger.debug("__init__(parent=%s): lbl6 → %s", parent, lbl6, extra={"event.action": "__init__"})
                         grid.addWidget(lbl6, 8, 2, 1, 2)
                         lbl7 = QLabel('Total cost : ')
+                        logger.debug("__init__(parent=%s): lbl7 → %s", parent, lbl7, extra={"event.action": "__init__"})
                         grid.addWidget(lbl7, 11, 0)
                         grid.addWidget(QLabel(str(round(rporder[6], 2))), 11, 1)
 
                     lbl5 = QLabel('Order status: '+strstatus+'\n'+'Order date  : '+orderdate)
+                    logger.debug("__init__(parent=%s): lbl5 → %s", parent, lbl5, extra={"event.action": "__init__"})
                     if orderdate == '':
                         lbl5 = QLabel('Order status: '+strstatus)
                     grid.addWidget(lbl5, 5, 2, 1, 2)
@@ -888,28 +1017,34 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                     grid.addWidget(QLabel('* Required'), 7, 0)
 
                     logo = QLabel()
+                    logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
                     pixmap = QPixmap('./images/logos/logo.jpg')
                     logo.setPixmap(pixmap)
+                    logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
                     grid.addWidget(logo, 1, 3, 1, 1, Qt.AlignRight)
 
                     self.setLayout(grid)
                     self.setGeometry(600, 150, 150, 150)
 
                     orderBtn = QPushButton('Order')
+                    logger.debug("__init__(parent=%s): orderBtn → %s", parent, orderBtn, extra={"event.action": "__init__"})
                     orderBtn.clicked.connect(lambda: showResults(self))
 
                     grid.addWidget(orderBtn, 12, 3, 1, 1, Qt.AlignRight)
                     orderBtn.setFont(QFont("Arial", 10))
                     orderBtn.setFixedWidth(100)
                     orderBtn.setStyleSheet("color: black;  background-color: gainsboro")
+                    logger.debug("__init__(self=%s,parent=%s): orderBtn → %s", self, parent, orderBtn, extra={"event.action": "__init__"})
 
                     printBtn = QPushButton('Print order')
+                    logger.debug("__init__(parent=%s): printBtn → %s", parent, printBtn, extra={"event.action": "__init__"})
                     printBtn.clicked.connect(lambda: printOrder(ordernr))
 
                     grid.addWidget(printBtn, 12, 2, 1, 1, Qt.AlignRight)
                     printBtn.setFont(QFont("Arial", 10))
                     printBtn.setFixedWidth(100)
                     printBtn.setStyleSheet("color: black;  background-color: gainsboro")
+                    logger.debug("__init__(self=%s,parent=%s): printBtn → %s", self, parent, printBtn, extra={"event.action": "__init__"})
                 
                     if auth1 and mchoice == 2 and mstatus == 2:      # insert   reservation/insert   reserved
                         orderBtn.setEnabled(True)
@@ -936,6 +1071,7 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                         self.q4Edit.setEnabled(False)
                         self.k0Edit.setEnabled(False)
                     else:                                            # query
+                        logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                         orderBtn.setEnabled(False)
                         printBtn.setEnabled(False)
                         self.q3Edit.setEnabled(False)
@@ -943,25 +1079,35 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                         self.k0Edit.setEnabled(False)
 
                     def q3Changed():
+                        logger.warning(">>> Entering q3Changed()", extra={"event.action": "q3Changed"})
                         self.q3Edit.setText(self.q3Edit.text())
                     self.q3Edit.textChanged.connect(q3Changed)
 
                     def q4Changed():
+                        logger.warning(">>> Entering q4Changed()", extra={"event.action": "q4Changed"})
                         self.q4Edit.setText(self.q4Edit.text())
                     self.q4Edit.textChanged.connect(q4Changed)
 
                     def k0Changed():
+                        logger.warning(">>> Entering k0Changed()", extra={"event.action": "k0Changed"})
                         self.k0Edit.setCurrentText(self.k0Edit.currentText())
+                        logger.debug("<<< Exiting k0Changed()", extra={"event.action": "k0Changed"})
                         self.k0Edit.setCurrentIndex(self.k0Edit.currentIndex())
                     self.k0Edit.activated.connect(k0Changed)
 
                     def showResults(self):
+                        logger.warning(">>> Entering showResults()", extra={"event.action": "showResults"})
                         leverancier = self.k0Edit.currentText()
+                        logger.debug("showResults(): leverancier → %s", leverancier, extra={"event.action": "showResults"})
                         leverancier_index = self.k0Edit.currentIndex()-1
+                        logger.debug("showResults(): leverancier_index → %s", leverancier_index, extra={"event.action": "showResults"})
                         startdate = self.q3Edit.text()
+                        logger.debug("showResults(): startdate → %s", startdate, extra={"event.action": "showResults"})
                         finishdate = self.q4Edit.text()
+                        logger.debug("showResults(): finishdate → %s", finishdate, extra={"event.action": "showResults"})
                         if len(startdate) < 10 or len(finishdate) < 10 or self.k0Edit.currentIndex() == 0:
                             foutInvoer()
+                            logger.debug("<<< Exiting showResults()", extra={"event.action": "showResults"})
                             return
                         leverancierlist = slist[leverancier_index]
                         dt = str(datetime.datetime.now())[0:10]
@@ -974,6 +1120,8 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                         con.execute(updmatord)
                         orderingOK('Ordering of '+str(ordernr)+' is successful' + '\nYou can now print the order!')
                         orderBtn.setDisabled(True)
+                        logger.debug("showResults(self=%s): orderBtn → %s", self, orderBtn, extra={"event.action": "showResults"})
+                        logger.debug("showResults(self=%s): printBtn → %s", self, printBtn, extra={"event.action": "showResults"})
                         printBtn.setEnabled(True)
                         # self.close()
 
@@ -1115,44 +1263,56 @@ def modifyOrders(m_email, mchoice, mwerknr, nlist, auth1, auth2, auth3, self):
                                    Qt.AlignCenter)
 
                     def q1Changed():
+                        logger.warning(">>> Entering q1Changed()", extra={"event.action": "q1Changed"})
                         self.q1Edit.setText(self.q1Edit.text())
                     self.q3Edit.textChanged.connect(q1Changed)
 
                     def q6Changed():
+                        logger.warning(">>> Entering q6Changed()", extra={"event.action": "q6Changed"})
                         self.q6Edit.setText(self.q6Edit.text())
                     self.q6Edit.textChanged.connect(q6Changed)
 
                     def q8Changed():
+                        logger.warning(">>> Entering q8Changed()", extra={"event.action": "q8Changed"})
                         self.q8Edit.setText(self.q8Edit.text())
                     self.q8Edit.textChanged.connect(q8Changed)
 
                     def q7Changed():
+                        logger.warning(">>> Entering q7Changed()", extra={"event.action": "q7Changed"})
                         self.q7Edit.setText(self.q7Edit.text())
                     self.q7Edit.textChanged.connect(q7Changed)
 
                     def q2Changed():
+                        logger.warning(">>> Entering q2Changed()", extra={"event.action": "q2Changed"})
                         self.q2Edit.setText(self.q2Edit.text())
                     self.q3Edit.textChanged.connect(q2Changed)
 
                     def saveModified(self,mstatus):
+                        logger.warning(">>> Entering saveModified(mstatus=%s)", mstatus, extra={"event.action": "saveModified", "logrite.mstatus": mstatus})
                         start = self.q1Edit.text()       # date
                         finish = self.q6Edit.text()      # date
+                        logger.debug("saveModified(mstatus=%s): finish → %s", mstatus, finish, extra={"event.action": "saveModified", "logrite.mstatus": mstatus})
                         if len(finish) == 10:
                             mstatus = 4
                         approved = self.q8Edit.text()    # date
+                        logger.debug("saveModified(mstatus=%s): approved → %s", mstatus, approved, extra={"event.action": "saveModified", "logrite.mstatus": mstatus})
                         paid = self.q7Edit.text()        # date
+                        logger.debug("saveModified(mstatus=%s): paid → %s", mstatus, paid, extra={"event.action": "saveModified", "logrite.mstatus": mstatus})
                         if len(paid) == 10:
                             mstatus = 5
                         closed = self.q2Edit.text()      # date
+                        logger.debug("saveModified(mstatus=%s): closed → %s", mstatus, closed, extra={"event.action": "saveModified", "logrite.mstatus": mstatus})
                         if len(closed) == 10:
                             mstatus = 6
                         invoice = round(float(self.q5Edit.text()), 2)
+                        logger.debug("saveModified(mstatus=%s): invoice → %s", mstatus, invoice, extra={"event.action": "saveModified", "logrite.mstatus": mstatus})
 
                         if not((len(start) == 0 or len(start) == 10) and (len(finish) == 0 or len(finish) == 10) and (len(approved) == 0\
                               or len(approved) == 10) and  (len(paid) == 0 or len(approved) == 10) and (len(closed) == 0 or len(closed) == 10)):
                             foutInvoer()
                             return
                         else:
+                            logger.debug("<<< Exiting saveModified(mstatus=%s)", mstatus, extra={"event.action": "saveModified", "logrite.mstatus": mstatus})
                             self.q5Edit.setText('0')
                             selval = select([orders_inkoop]).where(orders_inkoop.c.orderinkoopID == ordernr)
                             rpval = con.execute(selval).first()

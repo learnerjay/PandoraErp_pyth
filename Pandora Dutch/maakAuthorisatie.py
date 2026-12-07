@@ -6,33 +6,47 @@ from PyQt5.QtGui import QFont, QPixmap, QRegExpValidator, QIcon, QMovie
 from PyQt5.QtCore import Qt, QRegExp, QSize
 from sqlalchemy import MetaData, Integer, Table, Column, String, create_engine,\
                        select, update
+import logging
+logger = logging.getLogger(__name__)
            
 def foutAccountnr():
+    logger.warning(">>> Entering foutAccountnr()", extra={"event.action": "foutAccountnr"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Critical)
     msg.setText('Accountnummer niet aanwezig!')
     msg.setWindowTitle('ACCOUNT')
+    logger.debug("foutAccountnr(): msg → %s", msg, extra={"event.action": "foutAccountnr"})
     msg.exec_()
+    logger.debug("<<< Exiting foutAccountnr()", extra={"event.action": "foutAccountnr"})
     
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email) 
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def winSluit(self, m_email):
+    logger.warning(">>> Entering winSluit(m_email=<redacted>)", extra={"event.action": "winSluit"})
     self.close()
     zoekAccount(m_email)
+    logger.debug("<<< Exiting winSluit(m_email=<redacted>)", extra={"event.action": "winSluit"})
 
 def updateOK(self):
+    logger.warning(">>> Entering updateOK()", extra={"event.action": "updateOK"})
     msg = QMessageBox()
+    logger.debug("updateOK(): msg → %s", msg, extra={"event.action": "updateOK"})
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setIcon(QMessageBox.Information)
     msg.setFont(QFont("Arial",10))
     msg.setText('De bevoegdheden van: \n'+self.mvoorn+' '+self.mtussen+' '+self.machtern+'\nzijn aangepast!')
     msg.setWindowTitle('AUTHORISATIE')
+    logger.debug("updateOK(self=%s): msg → %s", self, msg, extra={"event.action": "updateOK"})
     msg.exec_()
+    logger.debug("<<< Exiting updateOK()", extra={"event.action": "updateOK"})
 
 def info():
+    logger.warning(">>> Entering info()", extra={"event.action": "info"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -112,6 +126,7 @@ def info():
     window.exec_()
     
 def zoekAccount(m_email):     
+    logger.warning(">>> Entering zoekAccount(m_email=<redacted>)", extra={"event.action": "zoekAccount"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -169,15 +184,22 @@ def zoekAccount(m_email):
             self.setGeometry(500, 400, 150, 150)
     
         def accChanged(self, text):
+            logger.warning(">>> Entering accChanged(text=%s)", text, extra={"event.action": "accChanged", "logrite.text": text})
             self.Accountnummer.setText(text)
+            logger.debug("<<< Exiting accChanged(text=%s)", text, extra={"event.action": "accChanged", "logrite.text": text})
     
         def returnAccountnummer(self):
+            logger.warning(">>> Entering returnAccountnummer()", extra={"event.action": "returnAccountnummer"})
+            logger.debug("<<< Exiting returnAccountnummer()", extra={"event.action": "returnAccountnummer"})
             return self.Accountnummer.text()
     
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnAccountnummer()]
     
     window = Widget()
@@ -205,11 +227,14 @@ def zoekAccount(m_email):
         zoekAccount(m_email)
   
 def geefAuth(rpacc, m_email):
+    logger.warning(">>> Entering geefAuth(rpacc=%s,m_email=<redacted>)", rpacc, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
     maccountnr = int(rpacc[0])
+    logger.debug("geefAuth(rpacc=%s,m_email=<redacted>): maccountnr → %s", rpacc, maccountnr, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
     mvoorn = rpacc[1]
     mtussen = rpacc[2]
     machtern = rpacc[3]      
     metadata = MetaData()
+    logger.debug("geefAuth(rpacc=%s,m_email=<redacted>): metadata → %s", rpacc, metadata, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
     accounts = Table('accounts', metadata,
         Column('p1', String),
         Column('p2', String),
@@ -230,44 +255,65 @@ def geefAuth(rpacc, m_email):
         Column('accountID', Integer(), primary_key=True))
 
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("geefAuth(rpacc=%s,m_email=<redacted>): engine → %s", rpacc, engine, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
     con = engine.connect()
+    logger.debug("geefAuth(rpacc=%s,m_email=<redacted>): con → %s", rpacc, con, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
     sel = select([accounts]).where(accounts.c.accountID == maccountnr)
+    logger.debug("geefAuth(rpacc=%s,m_email=<redacted>): sel → %s", rpacc, sel, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
     rpa = con.execute(sel).first()
+    logger.debug("geefAuth(rpacc=%s,m_email=<redacted>): rpa → %s", rpacc, rpa, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
 
     class Widget(QDialog):
+        logger.debug("<<< Exiting geefAuth(rpacc=%s,m_email=<redacted>)", rpacc, extra={"event.action": "geefAuth", "logrite.rpacc": rpacc})
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
+            logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
             self.setWindowTitle("Aanpassen Bevoegdheden")
             self.setWindowIcon(QIcon('./images/logos/logo.jpg'))
                                   
             self.setFont(QFont('Arial', 10))
             grid = QGridLayout()
+            logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
             grid.setSpacing(15)
             
             self.mvoorn = mvoorn
+            logger.debug("__init__(self=%s,parent=%s): self.mvoorn → %s", self, parent, self.mvoorn, extra={"event.action": "__init__"})
             self.mtussen = mtussen
+            logger.debug("__init__(self=%s,parent=%s): self.mtussen → %s", self, parent, self.mtussen, extra={"event.action": "__init__"})
             self.machtern = machtern
+            logger.debug("__init__(self=%s,parent=%s): self.machtern → %s", self, parent, self.machtern, extra={"event.action": "__init__"})
             
             self.astr = rpa[0]+rpa[1]+rpa[2]+rpa[3]+rpa[4]+rpa[5]+rpa[6]+rpa[7]\
                  +rpa[8]+rpa[9]+rpa[10]+rpa[11]+rpa[12]+rpa[13]+rpa[14]+rpa[15]
+            logger.debug("__init__(self=%s,parent=%s): self.astr → %s", self, parent, self.astr, extra={"event.action": "__init__"})
             
             pyqt = QLabel()
+            logger.debug("__init__(parent=%s): pyqt → %s", parent, pyqt, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): pyqt → %s", self, parent, pyqt, extra={"event.action": "__init__"})
             movie = QMovie('./images/logos/pyqt.gif')
+            logger.debug("__init__(parent=%s): movie → %s", parent, movie, extra={"event.action": "__init__"})
             pyqt.setMovie(movie)
             movie.setScaledSize(QSize(240,80))
+            logger.debug("__init__(self=%s,parent=%s): movie → %s", self, parent, movie, extra={"event.action": "__init__"})
             movie.start()
             grid.addWidget(pyqt, 0 ,0, 1, 6)
             
             logo = QLabel()
+            logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
             pixmap = QPixmap('./images/logos/logo.jpg')
+            logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
             logo.setPixmap(pixmap)
             grid.addWidget(logo , 0, 16, 1, 4, Qt.AlignRight)
             
             accEdit = QLineEdit(str(maccountnr))
+            logger.debug("__init__(parent=%s): accEdit → %s", parent, accEdit, extra={"event.action": "__init__"})
             accEdit.setFixedWidth(100)
             accEdit.setFont(QFont("Arial",10))
             accEdit.setStyleSheet('color: black')
             accEdit.setDisabled(True)  
+            logger.debug("__init__(self=%s,parent=%s): accEdit → %s", self, parent, accEdit, extra={"event.action": "__init__"})
     
             grid.addWidget(QLabel(mvoorn+' '+mtussen+' '+machtern), 0, 8, 1, 9, Qt.AlignTop)     
             grid.addWidget(QLabel('Accountnummer'), 0, 8, 1, 10, Qt.AlignBottom)
@@ -292,81 +338,123 @@ def geefAuth(rpacc, m_email):
             grid.addWidget(QLabel('V'), 2, 19)
             
             lbl0 = QLabel('Accounts')
+            logger.debug("__init__(parent=%s): lbl0 → %s", parent, lbl0, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl0 → %s", self, parent, lbl0, extra={"event.action": "__init__"})
             lbl0.setFixedWidth(115) 
             grid.addWidget(lbl0, 3 , 0)
             lbl1 = QLabel('Leveranciers')
+            logger.debug("__init__(parent=%s): lbl1 → %s", parent, lbl1, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl1 → %s", self, parent, lbl1, extra={"event.action": "__init__"})
             lbl1.setFixedWidth(115) 
             grid.addWidget(lbl1, 4 , 0)
             lbl2 = QLabel('Werknemers')
+            logger.debug("__init__(parent=%s): lbl2 → %s", parent, lbl2, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl2 → %s", self, parent, lbl2, extra={"event.action": "__init__"})
             lbl2.setFixedWidth(115) 
             grid.addWidget(lbl2, 5 , 0)
             lbl3 = QLabel('Inkoop')
+            logger.debug("__init__(parent=%s): lbl3 → %s", parent, lbl3, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl3 → %s", self, parent, lbl3, extra={"event.action": "__init__"})
             lbl3.setFixedWidth(115) 
             grid.addWidget(lbl3, 6 , 0)
             lbl4 = QLabel('Verkoop')
+            logger.debug("__init__(parent=%s): lbl4 → %s", parent, lbl4, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl4 → %s", self, parent, lbl4, extra={"event.action": "__init__"})
             lbl4.setFixedWidth(115) 
             grid.addWidget(lbl4, 7 , 0)
             lbl5 = QLabel('Magazijn')
+            logger.debug("__init__(parent=%s): lbl5 → %s", parent, lbl5, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl5 → %s", self, parent, lbl5, extra={"event.action": "__init__"})
             lbl5.setFixedWidth(115) 
             grid.addWidget(lbl5, 8 , 0)
             lbl6 = QLabel('Werken Intern')
+            logger.debug("__init__(parent=%s): lbl6 → %s", parent, lbl6, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl6 → %s", self, parent, lbl6, extra={"event.action": "__init__"})
             lbl6.setFixedWidth(115) 
             grid.addWidget(lbl6, 9 , 0)
             lbl7 = QLabel('Werken Extern')
+            logger.debug("__init__(parent=%s): lbl7 → %s", parent, lbl7, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl7 → %s", self, parent, lbl7, extra={"event.action": "__init__"})
             lbl7.setFixedWidth(115) 
             grid.addWidget(lbl7, 10 , 0)
             lbl8 = QLabel('Calculatie Interne Werken')
+            logger.debug("__init__(parent=%s): lbl8 → %s", parent, lbl8, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl8 → %s", self, parent, lbl8, extra={"event.action": "__init__"})
             lbl8.setFixedWidth(200) 
             grid.addWidget(lbl8, 3 , 11)
             lbl9 = QLabel('Calculatie Externe Werken')
+            logger.debug("__init__(parent=%s): lbl9 → %s", parent, lbl9, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl9 → %s", self, parent, lbl9, extra={"event.action": "__init__"})
             lbl9.setFixedWidth(200) 
             grid.addWidget(lbl9, 4 , 11)
             lbl10 = QLabel('Loonadminstratie')
+            logger.debug("__init__(parent=%s): lbl10 → %s", parent, lbl10, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl10 → %s", self, parent, lbl10, extra={"event.action": "__init__"})
             lbl10.setFixedWidth(200) 
             grid.addWidget(lbl10, 5 , 11)
             lbl11 = QLabel('Boekhouding')
+            logger.debug("__init__(parent=%s): lbl11 → %s", parent, lbl11, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl11 → %s", self, parent, lbl11, extra={"event.action": "__init__"})
             lbl11.setFixedWidth(200) 
             grid.addWidget(lbl11, 6 , 11)
             lbl12 = QLabel('Voorraadmanagement')
+            logger.debug("__init__(parent=%s): lbl12 → %s", parent, lbl12, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl12 → %s", self, parent, lbl12, extra={"event.action": "__init__"})
             lbl12.setFixedWidth(200) 
             grid.addWidget(lbl12, 7 , 11)
             lbl13 = QLabel('Managementinformatie')
+            logger.debug("__init__(parent=%s): lbl13 → %s", parent, lbl13, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl13 → %s", self, parent, lbl13, extra={"event.action": "__init__"})
             lbl13.setFixedWidth(200) 
             grid.addWidget(lbl13, 8 , 11)
             lbl14 = QLabel('Onderhoud')
+            logger.debug("__init__(parent=%s): lbl14 → %s", parent, lbl14, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl14 → %s", self, parent, lbl14, extra={"event.action": "__init__"})
             lbl14.setFixedWidth(200) 
             grid.addWidget(lbl14, 9 , 11)
             lbl15 = QLabel('Herprinten formulieren')
+            logger.debug("__init__(parent=%s): lbl15 → %s", parent, lbl15, extra={"event.action": "__init__"})
+            logger.debug("__init__(self=%s,parent=%s): lbl15 → %s", self, parent, lbl15, extra={"event.action": "__init__"})
             lbl15.setFixedWidth(200) 
             grid.addWidget(lbl15, 10 , 11)
             
             self.xlist=[]
+            logger.debug("__init__(self=%s,parent=%s): self.xlist → %s", self, parent, self.xlist, extra={"event.action": "__init__"})
             for x in range(0,121):
                cBox = QCheckBox()
+               logger.debug("__init__(parent=%s): cBox → %s", parent, cBox, extra={"event.action": "__init__"})
                val = self.astr[x]   
                if val == '1':
                    cBox.setChecked(True)
                else:
+                   logger.debug("__init__(self=%s,parent=%s): cBox → %s", self, parent, cBox, extra={"event.action": "__init__"})
                    cBox.setChecked(False)
                if x < 64:
                    grid.addWidget(cBox, int(x/8+3), x%8+2)
                else:
                    grid.addWidget(cBox, int(x/8-5), x%8+12)
                cBox.clicked.connect(lambda checked , mindex = x : getindex(mindex))
+               logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                                               
             def getindex(mindex):
+                logger.warning(">>> Entering getindex(mindex=%s)", mindex, extra={"event.action": "getindex", "logrite.mindex": mindex})
                 #compile list with changes
                 self.xlist.append(mindex)
+                logger.debug("<<< Exiting getindex(mindex=%s)", mindex, extra={"event.action": "getindex", "logrite.mindex": mindex})
                                          
             def writeValues(self):
+                logger.warning(">>> Entering writeValues()", extra={"event.action": "writeValues"})
                 #remove unnessary paired changes (enable, disable) or (disable, enable) and sort
                 self.xlist = [value for value, count in Counter(self.xlist).items() if count%2 == 1]
+                logger.debug("writeValues(): self.xlist → %s", self.xlist, extra={"event.action": "writeValues"})
                 self.xlist.sort()
                 for x in self.xlist:
                     if self.astr[x] == '0':
                         self.astr=self.astr[0:x]+'1'+self.astr[x+1:]
                     else:
                         self.astr=self.astr[0:x]+'0'+self.astr[x+1:]
+                        logger.debug("writeValues(): self.astr → %s", self.astr, extra={"event.action": "writeValues"})
+                        logger.debug("writeValues(self=%s): self.astr → %s", self, self.astr, extra={"event.action": "writeValues"})
                                                            
                 updper=update(accounts).where(accounts.c.accountID==maccountnr).values\
                  (p1=self.astr[0:8],
@@ -385,9 +473,11 @@ def geefAuth(rpacc, m_email):
                   p14=self.astr[104:112],
                   p15=self.astr[112:120],
                   p16=self.astr[120:128])
+                logger.debug("writeValues(): updper → %s", updper, extra={"event.action": "writeValues"})
                 con.execute(updper)
                 updateOK(self)
                 self.close()
+                logger.debug("<<< Exiting writeValues()", extra={"event.action": "writeValues"})
                                                                           
             applyBtn = QPushButton('Opslaan')
             applyBtn.clicked.connect(lambda: writeValues(self))

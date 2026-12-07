@@ -4,15 +4,23 @@ from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QMessageBox
 from sqlalchemy import (Table, Column, Integer, String, MetaData,\
                         create_engine, Float, select)
+import logging
+logger = logging.getLogger(__name__)
 
 def jaarweek():
+    logger.warning(">>> Entering jaarweek()", extra={"event.action": "jaarweek"})
     dt = datetime.datetime.now()
+    logger.debug("jaarweek(): dt → %s", dt, extra={"event.action": "jaarweek"})
     week = ('0'+str(dt.isocalendar()[1]))[-2:]
+    logger.debug("jaarweek(): week → %s", week, extra={"event.action": "jaarweek"})
     jaar = str(dt.isocalendar()[0])
+    logger.debug("jaarweek(): jaar → %s", jaar, extra={"event.action": "jaarweek"})
     jrwk = jaar+week
+    logger.debug("<<< Exiting jaarweek()", extra={"event.action": "jaarweek"})
     return(jrwk)
     
 def printing():
+    logger.warning(">>> Entering printing()", extra={"event.action": "printing"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
@@ -20,9 +28,12 @@ def printing():
     msg.setText('Just a moment printing is started!')
     msg.setWindowTitle('Printing invoices')
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
+    logger.debug("printing(): msg → %s", msg, extra={"event.action": "printing"})
     msg.exec_()
+    logger.debug("<<< Exiting printing()", extra={"event.action": "printing"})
 
 def printGeg(m_email, filename):
+    logger.warning(">>> Entering printGeg(m_email=<redacted>,filename=%s)", filename, extra={"event.action": "printGeg", "logrite.filename": filename})
     from sys import platform
     msgBox=QMessageBox()
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
@@ -31,6 +42,7 @@ def printGeg(m_email, filename):
     msgBox.setIcon(QMessageBox.Information)
     msgBox.setText("Would you like to print out the list of external works to be invoiced?");
     msgBox.setStandardButtons(QMessageBox.Yes)
+    logger.debug("printGeg(m_email=<redacted>,filename=%s): msgBox → %s", filename, msgBox, extra={"event.action": "printGeg", "logrite.filename": filename})
     msgBox.addButton(QMessageBox.No)
     msgBox.setStyleSheet("color: black;  background-color: gainsboro")
     msgBox.setDefaultButton(QMessageBox.Yes)
@@ -43,10 +55,13 @@ def printGeg(m_email, filename):
         hoofdMenu(m_email)
     else:
         hoofdMenu(m_email)
+        logger.debug("<<< Exiting printGeg(m_email=<redacted>,filename=%s)", filename, extra={"event.action": "printGeg", "logrite.filename": filename})
 
 def maakLijst(m_email):
+    logger.warning(">>> Entering maakLijst(m_email=<redacted>)", extra={"event.action": "maakLijst"})
     from sys import platform
     metadata = MetaData()
+    logger.debug("maakLijst(m_email=<redacted>): metadata → %s", metadata, extra={"event.action": "maakLijst"})
     werken = Table('werken', metadata,
         Column('werknummerID', Integer(), primary_key=True),
         Column('werkomschrijving', String),
@@ -80,10 +95,14 @@ def maakLijst(m_email):
         Column('startweek', String))
         
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("maakLijst(m_email=<redacted>): engine → %s", engine, extra={"event.action": "maakLijst"})
     con = engine.connect()
+    logger.debug("maakLijst(m_email=<redacted>): con → %s", con, extra={"event.action": "maakLijst"})
     
     sel = select([werken]).order_by(werken.c.werknummerID)
+    logger.debug("maakLijst(m_email=<redacted>): sel → %s", sel, extra={"event.action": "maakLijst"})
     rpwerken = con.execute(sel)
+    logger.debug("maakLijst(m_email=<redacted>): rpwerken → %s", rpwerken, extra={"event.action": "maakLijst"})
     rgl = 0
     mblad = 0
     for row in rpwerken:
@@ -92,10 +111,13 @@ def maakLijst(m_email):
          +row[18]+row[19]+row[20]
         mbetaald = row[13]
         mvgangst = row[11]
+        logger.debug("maakLijst(m_email=<redacted>): mvgangst → %s", mvgangst, extra={"event.action": "maakLijst"})
         mstatwk = row[12]
+        logger.debug("maakLijst(m_email=<redacted>): mstatwk → %s", mstatwk, extra={"event.action": "maakLijst"})
         mfact = 0
         mwerknr = row[0]
         mmeerwerk = float(row[10])
+        logger.debug("maakLijst(m_email=<redacted>): mmeerwerk → %s", mmeerwerk, extra={"event.action": "maakLijst"})
         if mvgangst == 'A':
             if mktotal > 0:
                 mvgangst = 'B'
@@ -129,6 +151,7 @@ def maakLijst(m_email):
                     filename = '.\\forms\\Facturen_Werken\\Billing_works_'+str(datetime.datetime.now())[0:10]+'.txt'
                 else:
                     filename = './forms/Facturen_Werken/Billing_works_'+str(datetime.datetime.now())[0:10]+'.txt'
+                    logger.debug("maakLijst(m_email=<redacted>): filename → %s", filename, extra={"event.action": "maakLijst"})
                 kop =\
             ('Invoices external works Date: '+str(datetime.datetime.now())[0:10]+' Page '+str(mblad)+'\n'+
             "==============================================================================================\n"+
@@ -143,7 +166,9 @@ def maakLijst(m_email):
                  +str(mvgangst)+' '+str(mstatwk)+' '+"{:>12.2f}"\
                  .format(msom)+'   '+"{:>12.2f}".format(mfact)+'   '+"{:>12.2f}".format(mbetaald)\
                  +' '+"{:>12.2f}".format(mmeerwerk)
+            logger.debug("maakLijst(m_email=<redacted>): gegevens → %s", gegevens, extra={"event.action": "maakLijst"})
             open(filename,'a').write (gegevens+'\n') 
             rgl += 1
     printGeg(m_email, filename)    
+    logger.debug("<<< Exiting maakLijst(m_email=<redacted>)", extra={"event.action": "maakLijst"})
         

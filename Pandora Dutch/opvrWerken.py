@@ -7,37 +7,53 @@ from PyQt5.QtWidgets import QLabel, QPushButton, QWidget, QGridLayout, QTableVie
 from sqlalchemy import (Table, Column, Integer, String, MetaData,\
                         create_engine, Float)
 from sqlalchemy.sql import select, update
+import logging
+logger = logging.getLogger(__name__)
 
 def windowSluit(self, m_email):
+    logger.warning(">>> Entering windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     self.close()
     hoofdMenu(m_email)
+    logger.debug("<<< Exiting windowSluit(m_email=<redacted>)", extra={"event.action": "windowSluit"})
     
 def ongInvoer():
+    logger.warning(">>> Entering ongInvoer()", extra={"event.action": "ongInvoer"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Opnieuw juiste gegevens invoeren\nzoek term!')
     msg.setWindowTitle('Opvragen externe werken')
+    logger.debug("ongInvoer(): msg → %s", msg, extra={"event.action": "ongInvoer"})
     msg.exec_() 
+    logger.debug("<<< Exiting ongInvoer()", extra={"event.action": "ongInvoer"})
 
 def geenRecord():
+    logger.warning(">>> Entering geenRecord()", extra={"event.action": "geenRecord"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Warning)
     msg.setText('Geen record gevonden\nmaak een andere selektie!')
     msg.setWindowTitle('Opvragen externe werken')
+    logger.debug("geenRecord(): msg → %s", msg, extra={"event.action": "geenRecord"})
     msg.exec_() 
+    logger.debug("<<< Exiting geenRecord()", extra={"event.action": "geenRecord"})
 
 def jaarweek():
+    logger.warning(">>> Entering jaarweek()", extra={"event.action": "jaarweek"})
     dt = datetime.datetime.now()
+    logger.debug("jaarweek(): dt → %s", dt, extra={"event.action": "jaarweek"})
     week = str('0'+str(dt.isocalendar()[1]))[-2:]
+    logger.debug("jaarweek(): week → %s", week, extra={"event.action": "jaarweek"})
     jaar = str(dt.isocalendar()[0])
+    logger.debug("jaarweek(): jaar → %s", jaar, extra={"event.action": "jaarweek"})
     jrwk = jaar+week
+    logger.debug("<<< Exiting jaarweek()", extra={"event.action": "jaarweek"})
     return(jrwk)
     
 def werkenKeuze(m_email):
+    logger.warning(">>> Entering werkenKeuze(m_email=<redacted>)", extra={"event.action": "werkenKeuze"})
     class Widget(QDialog):
         def __init__(self, parent=None):
             super(Widget, self).__init__(parent)
@@ -110,21 +126,32 @@ def werkenKeuze(m_email):
             sluitBtn.setStyleSheet("color: black;  background-color: gainsboro")
        
         def k4Changed(self, text):
+            logger.warning(">>> Entering k4Changed(text=%s)", text, extra={"event.action": "k4Changed", "logrite.text": text})
             self.Keuze4.setText(text)
+            logger.debug("<<< Exiting k4Changed(text=%s)", text, extra={"event.action": "k4Changed", "logrite.text": text})
             
         def zktermChanged(self, text):
+            logger.warning(">>> Entering zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
             self.Zoekterm.setText(text)
+            logger.debug("<<< Exiting zktermChanged(text=%s)", text, extra={"event.action": "zktermChanged", "logrite.text": text})
  
         def returnk4(self):
+            logger.warning(">>> Entering returnk4()", extra={"event.action": "returnk4"})
+            logger.debug("<<< Exiting returnk4()", extra={"event.action": "returnk4"})
             return self.Keuze4.text()
         
         def returnzkterm(self):
+            logger.warning(">>> Entering returnzkterm()", extra={"event.action": "returnzkterm"})
+            logger.debug("<<< Exiting returnzkterm()", extra={"event.action": "returnzkterm"})
             return self.Zoekterm.text()
         
         @staticmethod
         def getData(parent=None):
+            logger.warning(">>> Entering getData(parent=%s)", parent, extra={"event.action": "getData"})
             dialog = Widget(parent)
+            logger.debug("getData(parent=%s): dialog → %s", parent, dialog, extra={"event.action": "getData"})
             dialog.exec_()
+            logger.debug("<<< Exiting getData(parent=%s)", parent, extra={"event.action": "getData"})
             return [dialog.returnk4(), dialog.returnzkterm()]       
 
     window = Widget()
@@ -142,8 +169,10 @@ def werkenKeuze(m_email):
     toonWerken(keuze,zoekterm, m_email)
  
 def toonWerken(keuze,zoekterm, m_email): 
+    logger.warning(">>> Entering toonWerken(keuze=%s,zoekterm=%s,m_email=<redacted>)", keuze, zoekterm, extra={"event.action": "toonWerken", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
     import validZt      
     metadata = MetaData()
+    logger.debug("toonWerken(keuze=%s,zoekterm=%s,m_email=<redacted>): metadata → %s", keuze, zoekterm, metadata, extra={"event.action": "toonWerken", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
     werken = Table('werken', metadata,
         Column('werknummerID', Integer(), primary_key=True),
         Column('werkomschrijving', String),
@@ -222,12 +251,15 @@ def toonWerken(keuze,zoekterm, m_email):
         Column('werk_robeltrein_uren', Float))
 
     engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
+    logger.debug("toonWerken(keuze=%s,zoekterm=%s,m_email=<redacted>): engine → %s", keuze, zoekterm, engine, extra={"event.action": "toonWerken", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
     con = engine.connect()
+    logger.debug("toonWerken(keuze=%s,zoekterm=%s,m_email=<redacted>): con → %s", keuze, zoekterm, con, extra={"event.action": "toonWerken", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
   
     if keuze == 1:
         sel = select([werken]).order_by(werken.c.werknummerID)
     elif keuze == 2 and validZt.zt(zoekterm, 8):
         sel = select([werken]).where(werken.c.werknummerID == int(zoekterm))
+        logger.debug("toonWerken(keuze=%s,zoekterm=%s,m_email=<redacted>): sel → %s", keuze, zoekterm, sel, extra={"event.action": "toonWerken", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
     elif keuze == 3:
         sel = select([werken]).where(werken.c.werkomschrijving.ilike('%'+zoekterm+'%'))
     elif keuze == 4 and validZt.zt(zoekterm, 18):
@@ -249,7 +281,9 @@ def toonWerken(keuze,zoekterm, m_email):
         werkenKeuze(m_email)
     
     class MyWindow(QDialog):
+        logger.debug("<<< Exiting toonWerken(keuze=%s,zoekterm=%s,m_email=<redacted>)", keuze, zoekterm, extra={"event.action": "toonWerken", "logrite.keuze": keuze, "logrite.zoekterm": zoekterm})
         def __init__(self, data_list, header, *args):
+            logger.warning(">>> Entering __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
             QWidget.__init__(self, *args,)
             self.setGeometry(50, 50, 1800, 900)
             self.setWindowTitle('Opvragen externe werken')
@@ -257,9 +291,13 @@ def toonWerken(keuze,zoekterm, m_email):
             self.setWindowFlags(self.windowFlags()| Qt.WindowSystemMenuHint |
                               Qt.WindowMinMaxButtonsHint)
             table_model = MyTableModel(self, data_list, header)
+            logger.debug("__init__(data_list=%s,header=%s): table_model → %s", data_list, header, table_model, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view = QTableView()
+            logger.debug("__init__(data_list=%s,header=%s): table_view → %s", data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
+            logger.debug("__init__(self=%s,data_list=%s,header=%s): table_view → %s", self, data_list, header, table_view, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setModel(table_model)
             font = QFont("Arial", 10)
+            logger.debug("__init__(data_list=%s,header=%s): font → %s", data_list, header, font, extra={"event.action": "__init__", "logrite.data_list": data_list})
             table_view.setFont(font)
             table_view.hideColumn(24)
             table_view.hideColumn(25)
@@ -271,20 +309,30 @@ def toonWerken(keuze,zoekterm, m_email):
             table_view.setSelectionBehavior(QTableView.SelectRows)
             table_view.clicked.connect(showWerk)
             layout = QVBoxLayout(self)
+            logger.debug("__init__(data_list=%s,header=%s): layout → %s", data_list, header, layout, extra={"event.action": "__init__", "logrite.data_list": data_list})
             layout.addWidget(table_view)
             self.setLayout(layout)
+            logger.debug("<<< Exiting __init__(data_list=%s,header=%s)", data_list, header, extra={"event.action": "__init__", "logrite.data_list": data_list})
     
     class MyTableModel(QAbstractTableModel):
         def __init__(self, parent, mylist, header, *args):
+            logger.warning(">>> Entering __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             QAbstractTableModel.__init__(self, parent, *args)
+            logger.debug("<<< Exiting __init__(parent=%s,mylist=%s,header=%s)", parent, mylist, header, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.mylist = mylist
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.mylist → %s", self, parent, mylist, header, self.mylist, extra={"event.action": "__init__", "logrite.mylist": mylist})
             self.header = header
+            logger.debug("__init__(self=%s,parent=%s,mylist=%s,header=%s): self.header → %s", self, parent, mylist, header, self.header, extra={"event.action": "__init__", "logrite.mylist": mylist})
         def rowCount(self, parent):
+            logger.warning(">>> Entering rowCount(parent=%s)", parent, extra={"event.action": "rowCount"})
             return len(self.mylist)
         def columnCount(self, parent):
+            logger.warning(">>> Entering columnCount(parent=%s)", parent, extra={"event.action": "columnCount"})
             return len(self.mylist[0])
         def data(self, index, role):
+            logger.warning(">>> Entering data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             veld = self.mylist[index.row()][index.column()]
+            logger.debug("data(index=%s,role=%s): veld → %s", index, role, veld, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
             if not index.isValid():
                 return None
             elif role == Qt.TextAlignmentRole and (type(veld) == float or type(veld) == int):
@@ -294,10 +342,13 @@ def toonWerken(keuze,zoekterm, m_email):
             if type(veld) == float:
                 return '{:12.2f}'.format(veld)
             else:
+                logger.debug("<<< Exiting data(index=%s,role=%s)", index, role, extra={"event.action": "data", "logrite.index": index, "logrite.role": role})
                 return veld
         def headerData(self, col, orientation, role):
+            logger.warning(">>> Entering headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             if orientation == Qt.Horizontal and role == Qt.DisplayRole:
                 return self.header[col]
+            logger.debug("<<< Exiting headerData(col=%s,orientation=%s,role=%s)", col, orientation, role, extra={"event.action": "headerData", "logrite.col": col, "logrite.orientation": orientation, "logrite.role": role})
             return None
   
     header = ['Werknummer','Werkomschrijving', 'Voortgang status','Status week',\
@@ -320,10 +371,13 @@ def toonWerken(keuze,zoekterm, m_email):
         data_list += [(row)] 
      
     def showWerk(idx):
+        logger.warning(">>> Entering showWerk(idx=%s)", idx, extra={"event.action": "showWerk", "logrite.idx": idx})
         mwerknr = idx.data()
         if idx.column() == 0:
             selwerk = select([werken]).where(werken.c.werknummerID == mwerknr) 
+            logger.debug("showWerk(idx=%s): selwerk → %s", idx, selwerk, extra={"event.action": "showWerk", "logrite.idx": idx})
             rpwerk = con.execute(selwerk).first()
+            logger.debug("showWerk(idx=%s): rpwerk → %s", idx, rpwerk, extra={"event.action": "showWerk", "logrite.idx": idx})
             msom = rpwerk[6]
             mtotopbr = rpwerk[6]+rpwerk[30]
             mbtot = rpwerk[8]+rpwerk[10]+rpwerk[12]+rpwerk[14]+rpwerk[16]+rpwerk[18]+\
@@ -334,11 +388,14 @@ def toonWerken(keuze,zoekterm, m_email):
             mkderden = rpwerk[17]+rpwerk[19]+rpwerk[21]+rpwerk[23]+rpwerk[25]+rpwerk[27]+rpwerk[29]                     
             mbetaald = rpwerk[7]
             mvgangst = rpwerk[2]
+            logger.debug("showWerk(idx=%s): mvgangst → %s", idx, mvgangst, extra={"event.action": "showWerk", "logrite.idx": idx})
             mstatwk = rpwerk[3]
+            logger.debug("showWerk(idx=%s): mstatwk → %s", idx, mstatwk, extra={"event.action": "showWerk", "logrite.idx": idx})
             mfact = 0
             flag = 0
             mwerknr = rpwerk[0]
             mmeerwerk = float(rpwerk[30])
+            logger.debug("showWerk(idx=%s): mmeerwerk → %s", idx, mmeerwerk, extra={"event.action": "showWerk", "logrite.idx": idx})
             if mvgangst == 'A':
                 if mktotal > 0:
                     mvgangst = 'B'
@@ -374,503 +431,675 @@ def toonWerken(keuze,zoekterm, m_email):
             if flag:
                 werkupd = update(werken).where(werken.c.werknummerID == mwerknr)\
                     .values(statusweek = mstatwk, voortgangstatus = mvgangst)
+                logger.debug("showWerk(idx=%s): werkupd → %s", idx, werkupd, extra={"event.action": "showWerk", "logrite.idx": idx})
                 con.execute(werkupd)
             class Widget(QDialog):
+                 logger.debug("<<< Exiting showWerk(idx=%s)", idx, extra={"event.action": "showWerk", "logrite.idx": idx})
                  def __init__(self, parent=None):
                     super(Widget, self).__init__(parent)
+                    logger.warning(">>> Entering __init__(parent=%s)", parent, extra={"event.action": "__init__"})
                     self.setWindowTitle("Opvragen externe werkengegevens")
                     self.setWindowIcon(QIcon('./images/logos/logo.jpg')) 
                                           
                     self.setFont(QFont('Arial', 10))
                        
                     q1Edit = QLineEdit(str(rpwerk[0]))
+                    logger.debug("__init__(parent=%s): q1Edit → %s", parent, q1Edit, extra={"event.action": "__init__"})
                     q1Edit.setFixedWidth(100)
                     q1Edit.setAlignment(Qt.AlignRight)
                     q1Edit.setDisabled(True)
                     q1Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+                    logger.debug("__init__(self=%s,parent=%s): q1Edit → %s", self, parent, q1Edit, extra={"event.action": "__init__"})
                     
                     q2Edit = QLineEdit(str(rpwerk[1]))
+                    logger.debug("__init__(parent=%s): q2Edit → %s", parent, q2Edit, extra={"event.action": "__init__"})
                     q2Edit.setFixedWidth(400)
                     q2Edit.setDisabled(True)
                     q2Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+                    logger.debug("__init__(self=%s,parent=%s): q2Edit → %s", self, parent, q2Edit, extra={"event.action": "__init__"})
                         
                     q3Edit = QLineEdit(rpwerk[2])
+                    logger.debug("__init__(parent=%s): q3Edit → %s", parent, q3Edit, extra={"event.action": "__init__"})
                     q3Edit.setFixedWidth(20)
                     q3Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q3Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q3Edit → %s", self, parent, q3Edit, extra={"event.action": "__init__"})
                     
                     q4Edit = QLineEdit(rpwerk[3])
+                    logger.debug("__init__(parent=%s): q4Edit → %s", parent, q4Edit, extra={"event.action": "__init__"})
                     q4Edit.setFixedWidth(100)
                     q4Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q4Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q4Edit → %s", self, parent, q4Edit, extra={"event.action": "__init__"})
            
                     q5Edit = QLineEdit(rpwerk[4])
+                    logger.debug("__init__(parent=%s): q5Edit → %s", parent, q5Edit, extra={"event.action": "__init__"})
                     q5Edit.setFixedWidth(100)
                     q5Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q5Edit.setDisabled(True)                              
+                    logger.debug("__init__(self=%s,parent=%s): q5Edit → %s", self, parent, q5Edit, extra={"event.action": "__init__"})
                     
                     q8Edit = QLineEdit('{:12.2f}'.format(rpwerk[6]))
+                    logger.debug("__init__(parent=%s): q8Edit → %s", parent, q8Edit, extra={"event.action": "__init__"})
                     q8Edit.setFixedWidth(100)
                     q8Edit.setAlignment(Qt.AlignRight)
                     q8Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q8Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q8Edit → %s", self, parent, q8Edit, extra={"event.action": "__init__"})
                     
                     q9Edit = QLineEdit('{:12.2f}'.format(rpwerk[30]))
+                    logger.debug("__init__(parent=%s): q9Edit → %s", parent, q9Edit, extra={"event.action": "__init__"})
                     q9Edit.setFixedWidth(100)
                     q9Edit.setAlignment(Qt.AlignRight)
                     q9Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q9Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q9Edit → %s", self, parent, q9Edit, extra={"event.action": "__init__"})
                                                          
                     q11Edit = QLineEdit('{:12.2f}'.format(rpwerk[7]))
+                    logger.debug("__init__(parent=%s): q11Edit → %s", parent, q11Edit, extra={"event.action": "__init__"})
                     q11Edit.setFixedWidth(100)
                     q11Edit.setAlignment(Qt.AlignRight)
                     q11Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q11Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q11Edit → %s", self, parent, q11Edit, extra={"event.action": "__init__"})
                       
                     q12Edit = QLineEdit('{:12.2f}'.format(rpwerk[8]))
+                    logger.debug("__init__(parent=%s): q12Edit → %s", parent, q12Edit, extra={"event.action": "__init__"})
                     q12Edit.setFixedWidth(100)
                     q12Edit.setAlignment(Qt.AlignRight)
                     q12Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q12Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q12Edit → %s", self, parent, q12Edit, extra={"event.action": "__init__"})
                      
                     q13Edit = QLineEdit('{:12.2f}'.format(rpwerk[9]))
+                    logger.debug("__init__(parent=%s): q13Edit → %s", parent, q13Edit, extra={"event.action": "__init__"})
                     q13Edit.setFixedWidth(100)
                     q13Edit.setAlignment(Qt.AlignRight)
                     q13Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q13Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q13Edit → %s", self, parent, q13Edit, extra={"event.action": "__init__"})
              
                     q19Edit = QLineEdit('{:12.2f}'.format(rpwerk[10]))
+                    logger.debug("__init__(parent=%s): q19Edit → %s", parent, q19Edit, extra={"event.action": "__init__"})
                     q19Edit.setFixedWidth(100)
                     q19Edit.setAlignment(Qt.AlignRight)
                     q19Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q19Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q19Edit → %s", self, parent, q19Edit, extra={"event.action": "__init__"})
              
                     q14Edit = QLineEdit('{:12.2f}'.format(rpwerk[11]))
+                    logger.debug("__init__(parent=%s): q14Edit → %s", parent, q14Edit, extra={"event.action": "__init__"})
                     q14Edit.setFixedWidth(100)
                     q14Edit.setAlignment(Qt.AlignRight)
                     q14Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q14Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q14Edit → %s", self, parent, q14Edit, extra={"event.action": "__init__"})
                                     
                     q15Edit = QLineEdit('{:12.2f}'.format(rpwerk[12]))
+                    logger.debug("__init__(parent=%s): q15Edit → %s", parent, q15Edit, extra={"event.action": "__init__"})
                     q15Edit.setDisabled(True)
                     q15Edit.setAlignment(Qt.AlignRight)
                     q15Edit.setFixedWidth(100)
                     q15Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
+                    logger.debug("__init__(self=%s,parent=%s): q15Edit → %s", self, parent, q15Edit, extra={"event.action": "__init__"})
                    
                     q16Edit = QLineEdit('{:12.2f}'.format(rpwerk[13]))
+                    logger.debug("__init__(parent=%s): q16Edit → %s", parent, q16Edit, extra={"event.action": "__init__"})
                     q16Edit.setFixedWidth(100)
                     q16Edit.setAlignment(Qt.AlignRight)
                     q16Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q16Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q16Edit → %s", self, parent, q16Edit, extra={"event.action": "__init__"})
                         
                     q18Edit = QLineEdit('{:12.2f}'.format(rpwerk[14]))
+                    logger.debug("__init__(parent=%s): q18Edit → %s", parent, q18Edit, extra={"event.action": "__init__"})
                     q18Edit.setFixedWidth(100)
                     q18Edit.setAlignment(Qt.AlignRight)
                     q18Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q18Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q18Edit → %s", self, parent, q18Edit, extra={"event.action": "__init__"})
                     
                     q17Edit = QLineEdit('{:12.2f}'.format(rpwerk[15]))
+                    logger.debug("__init__(parent=%s): q17Edit → %s", parent, q17Edit, extra={"event.action": "__init__"})
                     q17Edit.setFixedWidth(100)
                     q17Edit.setAlignment(Qt.AlignRight)
                     q17Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q17Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q17Edit → %s", self, parent, q17Edit, extra={"event.action": "__init__"})
                     
                     q20Edit = QLineEdit('{:12.2f}'.format(mtotopbr))
+                    logger.debug("__init__(parent=%s): q20Edit → %s", parent, q20Edit, extra={"event.action": "__init__"})
                     q20Edit.setFixedWidth(100)
                     q20Edit.setAlignment(Qt.AlignRight)
                     q20Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q20Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q20Edit → %s", self, parent, q20Edit, extra={"event.action": "__init__"})
                     
                     q21Edit = QLineEdit('{:12.2f}'.format(mbtot))
+                    logger.debug("__init__(parent=%s): q21Edit → %s", parent, q21Edit, extra={"event.action": "__init__"})
                     q21Edit.setFixedWidth(100)
                     q21Edit.setAlignment(Qt.AlignRight)
                     q21Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q21Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q21Edit → %s", self, parent, q21Edit, extra={"event.action": "__init__"})
     
                     q22Edit = QLineEdit('{:12.2f}'.format(mktotal))
+                    logger.debug("__init__(parent=%s): q22Edit → %s", parent, q22Edit, extra={"event.action": "__init__"})
                     q22Edit.setFixedWidth(100)
                     q22Edit.setAlignment(Qt.AlignRight)
                     q22Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q22Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q22Edit → %s", self, parent, q22Edit, extra={"event.action": "__init__"})
     
                     q23Edit = QLineEdit('{:12.2f}'.format(mbderden))
+                    logger.debug("__init__(parent=%s): q23Edit → %s", parent, q23Edit, extra={"event.action": "__init__"})
                     q23Edit.setFixedWidth(100)
                     q23Edit.setAlignment(Qt.AlignRight)
                     q23Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q23Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q23Edit → %s", self, parent, q23Edit, extra={"event.action": "__init__"})
                     
                     q24Edit = QLineEdit('{:12.2f}'.format(mkderden))
+                    logger.debug("__init__(parent=%s): q24Edit → %s", parent, q24Edit, extra={"event.action": "__init__"})
                     q24Edit.setFixedWidth(100)
                     q24Edit.setAlignment(Qt.AlignRight)
                     q24Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q24Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q24Edit → %s", self, parent, q24Edit, extra={"event.action": "__init__"})
                                                   
                     q26Edit = QLineEdit('{:12.2f}'.format(mfact))
+                    logger.debug("__init__(parent=%s): q26Edit → %s", parent, q26Edit, extra={"event.action": "__init__"})
                     q26Edit.setFixedWidth(100)
                     q26Edit.setAlignment(Qt.AlignRight)
                     q26Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     q26Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): q26Edit → %s", self, parent, q26Edit, extra={"event.action": "__init__"})
                     
                     u1Edit = QLineEdit('{:12.2f}'.format(rpwerk[31]))
+                    logger.debug("__init__(parent=%s): u1Edit → %s", parent, u1Edit, extra={"event.action": "__init__"})
                     u1Edit.setFixedWidth(100)
                     u1Edit.setAlignment(Qt.AlignRight)
                     u1Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u1Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u1Edit → %s", self, parent, u1Edit, extra={"event.action": "__init__"})
                     
                     u2Edit = QLineEdit('{:12.2f}'.format(rpwerk[32]))
+                    logger.debug("__init__(parent=%s): u2Edit → %s", parent, u2Edit, extra={"event.action": "__init__"})
                     u2Edit.setFixedWidth(100)
                     u2Edit.setAlignment(Qt.AlignRight)
                     u2Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u2Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u2Edit → %s", self, parent, u2Edit, extra={"event.action": "__init__"})
                     
                     u3Edit = QLineEdit('{:12.2f}'.format(rpwerk[33]))
+                    logger.debug("__init__(parent=%s): u3Edit → %s", parent, u3Edit, extra={"event.action": "__init__"})
                     u3Edit.setFixedWidth(100)
                     u3Edit.setAlignment(Qt.AlignRight)
                     u3Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u3Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u3Edit → %s", self, parent, u3Edit, extra={"event.action": "__init__"})
                     
                     u4Edit = QLineEdit('{:12.2f}'.format(rpwerk[34]))
+                    logger.debug("__init__(parent=%s): u4Edit → %s", parent, u4Edit, extra={"event.action": "__init__"})
                     u4Edit.setFixedWidth(100)
                     u4Edit.setAlignment(Qt.AlignRight)
                     u4Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u4Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u4Edit → %s", self, parent, u4Edit, extra={"event.action": "__init__"})
                     
                     u5Edit = QLineEdit('{:12.2f}'.format(rpwerk[35]))
+                    logger.debug("__init__(parent=%s): u5Edit → %s", parent, u5Edit, extra={"event.action": "__init__"})
                     u5Edit.setFixedWidth(100)
                     u5Edit.setAlignment(Qt.AlignRight)
                     u5Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u5Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u5Edit → %s", self, parent, u5Edit, extra={"event.action": "__init__"})
                     
                     u6Edit = QLineEdit('{:12.2f}'.format(rpwerk[36]))
+                    logger.debug("__init__(parent=%s): u6Edit → %s", parent, u6Edit, extra={"event.action": "__init__"})
                     u6Edit.setFixedWidth(100)
                     u6Edit.setAlignment(Qt.AlignRight)
                     u6Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u6Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u6Edit → %s", self, parent, u6Edit, extra={"event.action": "__init__"})
                     
                     u7Edit = QLineEdit('{:12.2f}'.format(rpwerk[37]))
+                    logger.debug("__init__(parent=%s): u7Edit → %s", parent, u7Edit, extra={"event.action": "__init__"})
                     u7Edit.setFixedWidth(100)
                     u7Edit.setAlignment(Qt.AlignRight)
                     u7Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u7Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u7Edit → %s", self, parent, u7Edit, extra={"event.action": "__init__"})
                     
                     u8Edit = QLineEdit('{:12.2f}'.format(rpwerk[38]))
+                    logger.debug("__init__(parent=%s): u8Edit → %s", parent, u8Edit, extra={"event.action": "__init__"})
                     u8Edit.setFixedWidth(100)
                     u8Edit.setAlignment(Qt.AlignRight)
                     u8Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u8Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u8Edit → %s", self, parent, u8Edit, extra={"event.action": "__init__"})
                     
                     u9Edit = QLineEdit('{:12.2f}'.format(rpwerk[39]))
+                    logger.debug("__init__(parent=%s): u9Edit → %s", parent, u9Edit, extra={"event.action": "__init__"})
                     u9Edit.setFixedWidth(100)
                     u9Edit.setAlignment(Qt.AlignRight)
                     u9Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u9Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u9Edit → %s", self, parent, u9Edit, extra={"event.action": "__init__"})
                     
                     u10Edit = QLineEdit('{:12.2f}'.format(rpwerk[40]))
+                    logger.debug("__init__(parent=%s): u10Edit → %s", parent, u10Edit, extra={"event.action": "__init__"})
                     u10Edit.setFixedWidth(100)
                     u10Edit.setAlignment(Qt.AlignRight)
                     u10Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u10Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u10Edit → %s", self, parent, u10Edit, extra={"event.action": "__init__"})
                     
                     u11Edit = QLineEdit('{:12.2f}'.format(rpwerk[41]))
+                    logger.debug("__init__(parent=%s): u11Edit → %s", parent, u11Edit, extra={"event.action": "__init__"})
                     u11Edit.setFixedWidth(100)
                     u11Edit.setAlignment(Qt.AlignRight)
                     u11Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u11Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u11Edit → %s", self, parent, u11Edit, extra={"event.action": "__init__"})
                     
                     u12Edit = QLineEdit('{:12.2f}'.format(rpwerk[42]))
+                    logger.debug("__init__(parent=%s): u12Edit → %s", parent, u12Edit, extra={"event.action": "__init__"})
                     u12Edit.setFixedWidth(100)
                     u12Edit.setAlignment(Qt.AlignRight)
                     u12Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u12Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u12Edit → %s", self, parent, u12Edit, extra={"event.action": "__init__"})
                     
                     u13Edit = QLineEdit('{:12.2f}'.format(rpwerk[43]))
+                    logger.debug("__init__(parent=%s): u13Edit → %s", parent, u13Edit, extra={"event.action": "__init__"})
                     u13Edit.setFixedWidth(100)
                     u13Edit.setAlignment(Qt.AlignRight)
                     u13Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u13Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u13Edit → %s", self, parent, u13Edit, extra={"event.action": "__init__"})
                     
                     u14Edit = QLineEdit('{:12.2f}'.format(rpwerk[44]))
+                    logger.debug("__init__(parent=%s): u14Edit → %s", parent, u14Edit, extra={"event.action": "__init__"})
                     u14Edit.setFixedWidth(100)
                     u14Edit.setAlignment(Qt.AlignRight)
                     u14Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u14Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u14Edit → %s", self, parent, u14Edit, extra={"event.action": "__init__"})
                     
                     u15Edit = QLineEdit('{:12.2f}'.format(rpwerk[45]))
+                    logger.debug("__init__(parent=%s): u15Edit → %s", parent, u15Edit, extra={"event.action": "__init__"})
                     u15Edit.setFixedWidth(100)
                     u15Edit.setAlignment(Qt.AlignRight)
                     u15Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u15Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u15Edit → %s", self, parent, u15Edit, extra={"event.action": "__init__"})
                     
                     u16Edit = QLineEdit('{:12.2f}'.format(rpwerk[46]))
+                    logger.debug("__init__(parent=%s): u16Edit → %s", parent, u16Edit, extra={"event.action": "__init__"})
                     u16Edit.setFixedWidth(100)
                     u16Edit.setAlignment(Qt.AlignRight)
                     u16Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u16Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u16Edit → %s", self, parent, u16Edit, extra={"event.action": "__init__"})
                     
                     u17Edit = QLineEdit('{:12.2f}'.format(rpwerk[47]))
+                    logger.debug("__init__(parent=%s): u17Edit → %s", parent, u17Edit, extra={"event.action": "__init__"})
                     u17Edit.setFixedWidth(100)
                     u17Edit.setAlignment(Qt.AlignRight)
                     u17Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u17Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u17Edit → %s", self, parent, u17Edit, extra={"event.action": "__init__"})
                     
                     u18Edit = QLineEdit('{:12.2f}'.format(rpwerk[48]))
+                    logger.debug("__init__(parent=%s): u18Edit → %s", parent, u18Edit, extra={"event.action": "__init__"})
                     u18Edit.setFixedWidth(100)
                     u18Edit.setAlignment(Qt.AlignRight)
                     u18Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u18Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u18Edit → %s", self, parent, u18Edit, extra={"event.action": "__init__"})
                     
                     u19Edit = QLineEdit('{:12.2f}'.format(rpwerk[49]))
+                    logger.debug("__init__(parent=%s): u19Edit → %s", parent, u19Edit, extra={"event.action": "__init__"})
                     u19Edit.setFixedWidth(100)
                     u19Edit.setAlignment(Qt.AlignRight)
                     u19Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u19Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u19Edit → %s", self, parent, u19Edit, extra={"event.action": "__init__"})
                     
                     u20Edit = QLineEdit('{:12.2f}'.format(rpwerk[50]))
+                    logger.debug("__init__(parent=%s): u20Edit → %s", parent, u20Edit, extra={"event.action": "__init__"})
                     u20Edit.setFixedWidth(100)
                     u20Edit.setAlignment(Qt.AlignRight)
                     u20Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     u20Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): u20Edit → %s", self, parent, u20Edit, extra={"event.action": "__init__"})
                     
                     d1Edit = QLineEdit('{:12.2f}'.format(rpwerk[16]))
+                    logger.debug("__init__(parent=%s): d1Edit → %s", parent, d1Edit, extra={"event.action": "__init__"})
                     d1Edit.setFixedWidth(100)
                     d1Edit.setAlignment(Qt.AlignRight)
                     d1Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d1Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d1Edit → %s", self, parent, d1Edit, extra={"event.action": "__init__"})
                                           
                     d2Edit = QLineEdit('{:12.2f}'.format(rpwerk[17]))
+                    logger.debug("__init__(parent=%s): d2Edit → %s", parent, d2Edit, extra={"event.action": "__init__"})
                     d2Edit.setFixedWidth(100)
                     d2Edit.setAlignment(Qt.AlignRight)
                     d2Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d2Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d2Edit → %s", self, parent, d2Edit, extra={"event.action": "__init__"})
                     
                     d3Edit = QLineEdit('{:12.2f}'.format(rpwerk[18]))
+                    logger.debug("__init__(parent=%s): d3Edit → %s", parent, d3Edit, extra={"event.action": "__init__"})
                     d3Edit.setFixedWidth(100)
                     d3Edit.setAlignment(Qt.AlignRight)
                     d3Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d3Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d3Edit → %s", self, parent, d3Edit, extra={"event.action": "__init__"})
                     
                     d4Edit = QLineEdit('{:12.2f}'.format(rpwerk[19]))
+                    logger.debug("__init__(parent=%s): d4Edit → %s", parent, d4Edit, extra={"event.action": "__init__"})
                     d4Edit.setFixedWidth(100)
                     d4Edit.setAlignment(Qt.AlignRight)
                     d4Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d4Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d4Edit → %s", self, parent, d4Edit, extra={"event.action": "__init__"})
                     
                     d5Edit = QLineEdit('{:12.2f}'.format(rpwerk[20]))
+                    logger.debug("__init__(parent=%s): d5Edit → %s", parent, d5Edit, extra={"event.action": "__init__"})
                     d5Edit.setFixedWidth(100)
                     d5Edit.setAlignment(Qt.AlignRight)
                     d5Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d5Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d5Edit → %s", self, parent, d5Edit, extra={"event.action": "__init__"})
                     
                     d6Edit = QLineEdit('{:12.2f}'.format(rpwerk[21]))
+                    logger.debug("__init__(parent=%s): d6Edit → %s", parent, d6Edit, extra={"event.action": "__init__"})
                     d6Edit.setFixedWidth(100)
                     d6Edit.setAlignment(Qt.AlignRight)
                     d6Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d6Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d6Edit → %s", self, parent, d6Edit, extra={"event.action": "__init__"})
                     
                     d7Edit = QLineEdit('{:12.2f}'.format(rpwerk[22]))
+                    logger.debug("__init__(parent=%s): d7Edit → %s", parent, d7Edit, extra={"event.action": "__init__"})
                     d7Edit.setFixedWidth(100)
                     d7Edit.setAlignment(Qt.AlignRight)
                     d7Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d7Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d7Edit → %s", self, parent, d7Edit, extra={"event.action": "__init__"})
                     
                     d8Edit = QLineEdit('{:12.2f}'.format(rpwerk[23]))
+                    logger.debug("__init__(parent=%s): d8Edit → %s", parent, d8Edit, extra={"event.action": "__init__"})
                     d8Edit.setFixedWidth(100)
                     d8Edit.setAlignment(Qt.AlignRight)
                     d8Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d8Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d8Edit → %s", self, parent, d8Edit, extra={"event.action": "__init__"})
                     
                     d9Edit = QLineEdit('{:12.2f}'.format(rpwerk[24]))
+                    logger.debug("__init__(parent=%s): d9Edit → %s", parent, d9Edit, extra={"event.action": "__init__"})
                     d9Edit.setFixedWidth(100)
                     d9Edit.setAlignment(Qt.AlignRight)
                     d9Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d9Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d9Edit → %s", self, parent, d9Edit, extra={"event.action": "__init__"})
                     
                     d10Edit = QLineEdit('{:12.2f}'.format(rpwerk[25]))
+                    logger.debug("__init__(parent=%s): d10Edit → %s", parent, d10Edit, extra={"event.action": "__init__"})
                     d10Edit.setFixedWidth(100)
                     d10Edit.setAlignment(Qt.AlignRight)
                     d10Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d10Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d10Edit → %s", self, parent, d10Edit, extra={"event.action": "__init__"})
                     
                     d11Edit = QLineEdit('{:12.2f}'.format(rpwerk[26]))
+                    logger.debug("__init__(parent=%s): d11Edit → %s", parent, d11Edit, extra={"event.action": "__init__"})
                     d11Edit.setFixedWidth(100)
                     d11Edit.setAlignment(Qt.AlignRight)
                     d11Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d11Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d11Edit → %s", self, parent, d11Edit, extra={"event.action": "__init__"})
                     
                     d12Edit = QLineEdit('{:12.2f}'.format(rpwerk[27]))
+                    logger.debug("__init__(parent=%s): d12Edit → %s", parent, d12Edit, extra={"event.action": "__init__"})
                     d12Edit.setFixedWidth(100)
                     d12Edit.setAlignment(Qt.AlignRight)
                     d12Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d12Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d12Edit → %s", self, parent, d12Edit, extra={"event.action": "__init__"})
                     
                     d13Edit = QLineEdit('{:12.2f}'.format(rpwerk[28]))
+                    logger.debug("__init__(parent=%s): d13Edit → %s", parent, d13Edit, extra={"event.action": "__init__"})
                     d13Edit.setFixedWidth(100)
                     d13Edit.setAlignment(Qt.AlignRight)
                     d13Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d13Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d13Edit → %s", self, parent, d13Edit, extra={"event.action": "__init__"})
                     
                     d14Edit = QLineEdit('{:12.2f}'.format(rpwerk[29]))
+                    logger.debug("__init__(parent=%s): d14Edit → %s", parent, d14Edit, extra={"event.action": "__init__"})
                     d14Edit.setFixedWidth(100)
                     d14Edit.setAlignment(Qt.AlignRight)
                     d14Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     d14Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): d14Edit → %s", self, parent, d14Edit, extra={"event.action": "__init__"})
 
                     m1Edit = QLineEdit('{:12.2f}'.format(rpwerk[51]))
+                    logger.debug("__init__(parent=%s): m1Edit → %s", parent, m1Edit, extra={"event.action": "__init__"})
                     m1Edit.setFixedWidth(100)
                     m1Edit.setAlignment(Qt.AlignRight)
                     m1Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m1Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m1Edit → %s", self, parent, m1Edit, extra={"event.action": "__init__"})
 
                     m2Edit = QLineEdit('{:12.2f}'.format(rpwerk[52]))
+                    logger.debug("__init__(parent=%s): m2Edit → %s", parent, m2Edit, extra={"event.action": "__init__"})
                     m2Edit.setFixedWidth(100)
                     m2Edit.setAlignment(Qt.AlignRight)
                     m2Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m2Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m2Edit → %s", self, parent, m2Edit, extra={"event.action": "__init__"})
 
                     m3Edit = QLineEdit('{:12.2f}'.format(rpwerk[53]))
+                    logger.debug("__init__(parent=%s): m3Edit → %s", parent, m3Edit, extra={"event.action": "__init__"})
                     m3Edit.setFixedWidth(100)
                     m3Edit.setAlignment(Qt.AlignRight)
                     m3Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m3Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m3Edit → %s", self, parent, m3Edit, extra={"event.action": "__init__"})
 
                     m4Edit = QLineEdit('{:12.2f}'.format(rpwerk[54]))
+                    logger.debug("__init__(parent=%s): m4Edit → %s", parent, m4Edit, extra={"event.action": "__init__"})
                     m4Edit.setFixedWidth(100)
                     m4Edit.setAlignment(Qt.AlignRight)
                     m4Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m4Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m4Edit → %s", self, parent, m4Edit, extra={"event.action": "__init__"})
 
                     m5Edit = QLineEdit('{:12.2f}'.format(rpwerk[55]))
+                    logger.debug("__init__(parent=%s): m5Edit → %s", parent, m5Edit, extra={"event.action": "__init__"})
                     m5Edit.setFixedWidth(100)
                     m5Edit.setAlignment(Qt.AlignRight)
                     m5Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m5Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m5Edit → %s", self, parent, m5Edit, extra={"event.action": "__init__"})
 
                     m6Edit = QLineEdit('{:12.2f}'.format(rpwerk[56]))
+                    logger.debug("__init__(parent=%s): m6Edit → %s", parent, m6Edit, extra={"event.action": "__init__"})
                     m6Edit.setFixedWidth(100)
                     m6Edit.setAlignment(Qt.AlignRight)
                     m6Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m6Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m6Edit → %s", self, parent, m6Edit, extra={"event.action": "__init__"})
 
                     m7Edit = QLineEdit('{:12.2f}'.format(rpwerk[57]))
+                    logger.debug("__init__(parent=%s): m7Edit → %s", parent, m7Edit, extra={"event.action": "__init__"})
                     m7Edit.setFixedWidth(100)
                     m7Edit.setAlignment(Qt.AlignRight)
                     m7Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m7Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m7Edit → %s", self, parent, m7Edit, extra={"event.action": "__init__"})
 
                     m8Edit = QLineEdit('{:12.2f}'.format(rpwerk[58]))
+                    logger.debug("__init__(parent=%s): m8Edit → %s", parent, m8Edit, extra={"event.action": "__init__"})
                     m8Edit.setFixedWidth(100)
                     m8Edit.setAlignment(Qt.AlignRight)
                     m8Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m8Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m8Edit → %s", self, parent, m8Edit, extra={"event.action": "__init__"})
 
                     m9Edit = QLineEdit('{:12.2f}'.format(rpwerk[59]))
+                    logger.debug("__init__(parent=%s): m9Edit → %s", parent, m9Edit, extra={"event.action": "__init__"})
                     m9Edit.setFixedWidth(100)
                     m9Edit.setAlignment(Qt.AlignRight)
                     m9Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m9Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m9Edit → %s", self, parent, m9Edit, extra={"event.action": "__init__"})
 
                     m10Edit = QLineEdit('{:12.2f}'.format(rpwerk[60]))
+                    logger.debug("__init__(parent=%s): m10Edit → %s", parent, m10Edit, extra={"event.action": "__init__"})
                     m10Edit.setFixedWidth(100)
                     m10Edit.setAlignment(Qt.AlignRight)
                     m10Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m10Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m10Edit → %s", self, parent, m10Edit, extra={"event.action": "__init__"})
 
                     m11Edit = QLineEdit('{:12.2f}'.format(rpwerk[61]))
+                    logger.debug("__init__(parent=%s): m11Edit → %s", parent, m11Edit, extra={"event.action": "__init__"})
                     m11Edit.setFixedWidth(100)
                     m11Edit.setAlignment(Qt.AlignRight)
                     m11Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m11Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m11Edit → %s", self, parent, m11Edit, extra={"event.action": "__init__"})
 
                     m12Edit = QLineEdit('{:12.2f}'.format(rpwerk[62]))
+                    logger.debug("__init__(parent=%s): m12Edit → %s", parent, m12Edit, extra={"event.action": "__init__"})
                     m12Edit.setFixedWidth(100)
                     m12Edit.setAlignment(Qt.AlignRight)
                     m12Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m12Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m12Edit → %s", self, parent, m12Edit, extra={"event.action": "__init__"})
 
                     m13Edit = QLineEdit('{:12.2f}'.format(rpwerk[63]))
+                    logger.debug("__init__(parent=%s): m13Edit → %s", parent, m13Edit, extra={"event.action": "__init__"})
                     m13Edit.setFixedWidth(100)
                     m13Edit.setAlignment(Qt.AlignRight)
                     m13Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m13Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m13Edit → %s", self, parent, m13Edit, extra={"event.action": "__init__"})
 
                     m14Edit = QLineEdit('{:12.2f}'.format(rpwerk[64]))
+                    logger.debug("__init__(parent=%s): m14Edit → %s", parent, m14Edit, extra={"event.action": "__init__"})
                     m14Edit.setFixedWidth(100)
                     m14Edit.setAlignment(Qt.AlignRight)
                     m14Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m14Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m14Edit → %s", self, parent, m14Edit, extra={"event.action": "__init__"})
 
                     m15Edit = QLineEdit('{:12.2f}'.format(rpwerk[65]))
+                    logger.debug("__init__(parent=%s): m15Edit → %s", parent, m15Edit, extra={"event.action": "__init__"})
                     m15Edit.setFixedWidth(100)
                     m15Edit.setAlignment(Qt.AlignRight)
                     m15Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m15Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m15Edit → %s", self, parent, m15Edit, extra={"event.action": "__init__"})
 
                     m16Edit = QLineEdit('{:12.2f}'.format(rpwerk[66]))
+                    logger.debug("__init__(parent=%s): m16Edit → %s", parent, m16Edit, extra={"event.action": "__init__"})
                     m16Edit.setFixedWidth(100)
                     m16Edit.setAlignment(Qt.AlignRight)
                     m16Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m16Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m16Edit → %s", self, parent, m16Edit, extra={"event.action": "__init__"})
 
                     m17Edit = QLineEdit('{:12.2f}'.format(rpwerk[67]))
+                    logger.debug("__init__(parent=%s): m17Edit → %s", parent, m17Edit, extra={"event.action": "__init__"})
                     m17Edit.setFixedWidth(100)
                     m17Edit.setAlignment(Qt.AlignRight)
                     m17Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m17Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m17Edit → %s", self, parent, m17Edit, extra={"event.action": "__init__"})
 
                     m18Edit = QLineEdit('{:12.2f}'.format(rpwerk[68]))
+                    logger.debug("__init__(parent=%s): m18Edit → %s", parent, m18Edit, extra={"event.action": "__init__"})
                     m18Edit.setFixedWidth(100)
                     m18Edit.setAlignment(Qt.AlignRight)
                     m18Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m18Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m18Edit → %s", self, parent, m18Edit, extra={"event.action": "__init__"})
 
                     m19Edit = QLineEdit('{:12.2f}'.format(rpwerk[69]))
+                    logger.debug("__init__(parent=%s): m19Edit → %s", parent, m19Edit, extra={"event.action": "__init__"})
                     m19Edit.setFixedWidth(100)
                     m19Edit.setAlignment(Qt.AlignRight)
                     m19Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m19Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m19Edit → %s", self, parent, m19Edit, extra={"event.action": "__init__"})
 
                     m20Edit = QLineEdit('{:12.2f}'.format(rpwerk[70]))
+                    logger.debug("__init__(parent=%s): m20Edit → %s", parent, m20Edit, extra={"event.action": "__init__"})
                     m20Edit.setFixedWidth(100)
                     m20Edit.setAlignment(Qt.AlignRight)
                     m20Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m20Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m20Edit → %s", self, parent, m20Edit, extra={"event.action": "__init__"})
 
                     m21Edit = QLineEdit('{:12.2f}'.format(rpwerk[71]))
+                    logger.debug("__init__(parent=%s): m21Edit → %s", parent, m21Edit, extra={"event.action": "__init__"})
                     m21Edit.setFixedWidth(100)
                     m21Edit.setAlignment(Qt.AlignRight)
                     m21Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m21Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m21Edit → %s", self, parent, m21Edit, extra={"event.action": "__init__"})
 
                     m22Edit = QLineEdit('{:12.2f}'.format(rpwerk[72]))
+                    logger.debug("__init__(parent=%s): m22Edit → %s", parent, m22Edit, extra={"event.action": "__init__"})
                     m22Edit.setFixedWidth(100)
                     m22Edit.setAlignment(Qt.AlignRight)
                     m22Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m22Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m22Edit → %s", self, parent, m22Edit, extra={"event.action": "__init__"})
 
                     m23Edit = QLineEdit('{:12.2f}'.format(rpwerk[73]))
+                    logger.debug("__init__(parent=%s): m23Edit → %s", parent, m23Edit, extra={"event.action": "__init__"})
                     m23Edit.setFixedWidth(100)
                     m23Edit.setAlignment(Qt.AlignRight)
                     m23Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m23Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m23Edit → %s", self, parent, m23Edit, extra={"event.action": "__init__"})
 
                     m24Edit = QLineEdit('{:12.2f}'.format(rpwerk[74]))
+                    logger.debug("__init__(parent=%s): m24Edit → %s", parent, m24Edit, extra={"event.action": "__init__"})
                     m24Edit.setFixedWidth(100)
                     m24Edit.setAlignment(Qt.AlignRight)
                     m24Edit.setStyleSheet("QLineEdit { font-size: 10pt; font-family: Arial; color: black }")
                     m24Edit.setDisabled(True)
+                    logger.debug("__init__(self=%s,parent=%s): m24Edit → %s", self, parent, m24Edit, extra={"event.action": "__init__"})
 
                     grid = QGridLayout()
+                    logger.debug("__init__(parent=%s): grid → %s", parent, grid, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): grid → %s", self, parent, grid, extra={"event.action": "__init__"})
                     grid.setSpacing(20)
 
                     pyqt = QLabel()
+                    logger.debug("__init__(parent=%s): pyqt → %s", parent, pyqt, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): pyqt → %s", self, parent, pyqt, extra={"event.action": "__init__"})
                     movie = QMovie('./images/logos/pyqt.gif')
+                    logger.debug("__init__(parent=%s): movie → %s", parent, movie, extra={"event.action": "__init__"})
                     pyqt.setMovie(movie)
                     movie.setScaledSize(QSize(160, 60))
+                    logger.debug("__init__(self=%s,parent=%s): movie → %s", self, parent, movie, extra={"event.action": "__init__"})
                     movie.start()
                     grid.addWidget(pyqt, 0, 0, 1, 2)
 
                     logo = QLabel()
+                    logger.debug("__init__(parent=%s): logo → %s", parent, logo, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): logo → %s", self, parent, logo, extra={"event.action": "__init__"})
                     pixmap = QPixmap('./images/logos/logo.jpg')
+                    logger.debug("__init__(parent=%s): pixmap → %s", parent, pixmap, extra={"event.action": "__init__"})
                     logo.setPixmap(pixmap)
                     grid.addWidget(logo , 0, 11, 1, 1, Qt.AlignRight)
             
@@ -892,6 +1121,8 @@ def toonWerken(keuze,zoekterm, m_email):
                     grid.addWidget(q5Edit, 1, 10)
 
                     lbl1 = QLabel('Totaal financiele bedragen')
+                    logger.debug("__init__(parent=%s): lbl1 → %s", parent, lbl1, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl1 → %s", self, parent, lbl1, extra={"event.action": "__init__"})
                     lbl1.setStyleSheet("font: 12pt Comic Sans MS")
                     grid.addWidget(lbl1, 3, 0, 1, 2)
 
@@ -939,6 +1170,8 @@ def toonWerken(keuze,zoekterm, m_email):
                     grid.addWidget(q24Edit, 6, 11)
 
                     lbl2 = QLabel('Gewerkte uren verbruik')
+                    logger.debug("__init__(parent=%s): lbl2 → %s", parent, lbl2, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl2 → %s", self, parent, lbl2, extra={"event.action": "__init__"})
                     lbl2.setStyleSheet("font: 12pt Comic Sans MS")
                     grid.addWidget(lbl2, 8, 0, 1, 2)
                     
@@ -992,6 +1225,8 @@ def toonWerken(keuze,zoekterm, m_email):
                     grid.addWidget(u20Edit, 12,5)
 
                     lbl2m = QLabel('Materieel uren verbruik')
+                    logger.debug("__init__(parent=%s): lbl2m → %s", parent, lbl2m, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl2m → %s", self, parent, lbl2m, extra={"event.action": "__init__"})
                     lbl2m.setStyleSheet("font: 12pt Comic Sans MS")
                     grid.addWidget(lbl2m, 13, 0, 1, 2)
 
@@ -1053,6 +1288,8 @@ def toonWerken(keuze,zoekterm, m_email):
                     grid.addWidget(m24Edit, 17, 11)
 
                     lbl3 = QLabel('Stelpost werk / Stelpost bedrag')
+                    logger.debug("__init__(parent=%s): lbl3 → %s", parent, lbl3, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): lbl3 → %s", self, parent, lbl3, extra={"event.action": "__init__"})
                     lbl3.setStyleSheet("font: 12pt Comic Sans MS")
                     grid.addWidget(lbl3, 18, 0, 1, 2)
 
@@ -1094,11 +1331,14 @@ def toonWerken(keuze,zoekterm, m_email):
                     self.setGeometry(100, 30, 450, 300)
                                                                             
                     cancelBtn = QPushButton('Sluiten')
+                    logger.debug("__init__(parent=%s): cancelBtn → %s", parent, cancelBtn, extra={"event.action": "__init__"})
                     cancelBtn.clicked.connect(self.close)
                 
                     grid.addWidget(cancelBtn, 22, 11, 1, 1, Qt.AlignRight)
                     cancelBtn.setFont(QFont("Arial",10))
                     cancelBtn.setFixedWidth(100)
+                    logger.debug("<<< Exiting __init__(parent=%s)", parent, extra={"event.action": "__init__"})
+                    logger.debug("__init__(self=%s,parent=%s): cancelBtn → %s", self, parent, cancelBtn, extra={"event.action": "__init__"})
                     cancelBtn.setStyleSheet("color: black;  background-color: gainsboro")
             
             window = Widget()

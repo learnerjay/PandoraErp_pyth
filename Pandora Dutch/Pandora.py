@@ -5,6 +5,8 @@ from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QApplication, QApplication, QMessageBox
 from sqlalchemy import Table, Column, Integer, Float, String, MetaData, create_engine,\
      insert, select, update, func, Boolean
+import logging
+logger = logging.getLogger(__name__)
 
 # following rules for annual consumption of items even/odd year per year
 # and calculate warehouse inventory value for charts per month
@@ -40,13 +42,16 @@ engine = create_engine('postgresql+psycopg2://postgres@localhost/bisystem')
 con = engine.connect()
 
 def wrongDatabase():
+    logger.warning(">>> Entering wrongDatabase()", extra={"event.action": "wrongDatabase"})
     msg = QMessageBox()
     msg.setStyleSheet("color: black;  background-color: gainsboro")
     msg.setWindowIcon(QIcon('./images/logos/logo.jpg'))
     msg.setIcon(QMessageBox.Critical)
     msg.setText('Old version Database bisystem is installed!\nDelete old and Restore new version\nfor instructions read Install.txt\nfor Linux read LINUX_install.txt')
     msg.setWindowTitle('ENTRY')
+    logger.debug("wrongDatabase(): msg → %s", msg, extra={"event.action": "wrongDatabase"})
     msg.exec_()
+    logger.debug("<<< Exiting wrongDatabase()", extra={"event.action": "wrongDatabase"})
 
 try:
     mjaar = int(str(datetime.date.today())[0:4])
